@@ -1570,7 +1570,7 @@ function scenery(M,x0,y0,x1,y1){const L=[],W=M.w;for(let y=Math.max(0,y0);y<=Mat
   else if(o===OB.tall){const z=GR[M.bg[i]];const v=(x*5+y*3+(x*y&3))%6;L.push([Y,'tg'+z+v,()=>tallGrass(z,v),X,Y-4,1]);}
   else if(o===OB.fence){const f=(a,b)=>{const c=x+a,d=y+b;return c>=0&&d>=0&&c<W&&d<M.h&&M.o[d*W+c]===OB.fence;},m=(f(0,-1)?1:0)|(f(1,0)?2:0)|(f(0,1)?4:0)|(f(-1,0)?8:0),k=M.k[i];L.push([Y+14,'F'+k+'_'+m,()=>fenceB(k,m),X,Y-6]);}
   else if(o===OB.sign){if(M.g[i]===g_.water)L.push([Y+15,'S'+SM_.buoy*8,()=>smallB(SM_.buoy,0),X,Y-6]);else L.push([Y+15,'sg',signTile,X,Y]);}else if(o===OB.ivy)L.push([Y,'iv'+(M.o[i-W]===o?1:0)+(M.o[i+W]===o?1:0)+(x&1),()=>ivyB(M.o[i-W]===o,M.o[i+W]===o,x&1),X,Y-2,1]);else if(o===OB.flower){const k=(x+y)%4;L.push([Y,'fl'+k,()=>flowerTile(k,0),X,Y,1]);}else if(o===OB.ledge)L.push([Y,'ld'+GR[M.bg[i]]+(M.o[i-1]===o?1:0)+(M.o[i+1]===o?1:0),()=>ledgeB(GR[M.bg[i]],M.o[i-1]===o,M.o[i+1]===o),X,Y,1]);}
- for(const b of M.builds)if(b.x<=x1&&b.x+b.w>=x0&&b.y<=y1+3&&b.y+b.h>=y0){const u=b.st?(b.up||STY[b.st].up):10;L.push([(b.y+b.h)*16-1,'B'+b.x+'_'+b.y,()=>archi(b).b,b.x*16,b.y*16-u]);}
+ for(const b of M.builds)if(b.x<=x1&&b.x+b.w>=x0&&b.y<=y1+3&&b.y+b.h>=y0){const u=b.st?(b.up||STY[b.st].up):10;L.push([(b.y+b.h)*16-1,'B'+(b.key||b.x+'_'+b.y),()=>archi(b).b,b.x*16,b.y*16-u]);}
  for(const p of M.props){const q=PROPS[p.k];if(p.x-1<=x1+3&&p.x+q.w>=x0-3&&p.y+q.h>=y0&&p.y<=y1+10)L.push([(p.y+q.h)*16-(q.pass?17:2),'P'+p.k,()=>propB(p.k),p.x*16-q.m,p.y*16-q.up]);}
  return L;}
 // a little step you can only hop down
@@ -2381,7 +2381,7 @@ const TW=[];const tween=(n,f,e)=>new Promise(r=>TW.push({n,f,e,r,k:0}));
 const easeO=q=>1-(1-q)*(1-q),easeIO=q=>q<.5?2*q*q:1-2*(1-q)*(1-q);
 function push(l){return new Promise(r=>{l.done=v=>{const i=stack.indexOf(l);if(i>=0)stack.splice(i,1);r(v);};stack.push(l);if(l.init)l.init();});}
 let fadeA=0,fadeC='#000';
-function render(){X_.setTransform(1,0,0,1,0,0);X_.globalAlpha=1;X_.fillStyle='#000';X_.fillRect(0,0,SW,SH);let s=0;for(let i=stack.length-1;i>=0;i--)if(stack[i].full){s=i;break;}for(let i=s;i<stack.length;i++)stack[i].draw&&stack[i].draw();if(fadeA>0){X_.globalAlpha=Math.min(1,fadeA);X_.fillStyle=fadeC;X_.fillRect(0,0,SW,SH);X_.globalAlpha=1;}}
+function render(){X_.setTransform(1,0,0,1,0,0);X_.globalAlpha=1;X_.fillStyle='#000';X_.fillRect(0,0,SW,SH);let s=0;for(let i=stack.length-1;i>=0;i--)if(stack[i].full){s=i;break;}for(let i=s;i<stack.length;i++)stack[i].draw&&stack[i].draw();if(fadeA>0){X_.globalAlpha=Math.min(1,fadeA);X_.fillStyle=fadeC;X_.fillRect(0,0,SW,SH);X_.globalAlpha=1;}cloudFx();}
 const fade=async(to,n=14,c='#000')=>{fadeC=c;const a=fadeA;await tween(n,q=>fadeA=a+(to-a)*q);};
 // ---- text
 const GA={};
@@ -2417,7 +2417,7 @@ async function askNum(t,max,price){let n=1;const m=msgLayer(t,{hold:1});push(m);
 function nameEntry(title,def,max=10,pic){const rows=['ABCDEFGHIJ','KLMNOPQRST','UVWXYZ.-!?','abcdefghij','klmnopqrst','uvwxyz0123'];let s=def||'',x=0,y=0;return push({full:1,init(){In.typing=k=>{if(k==='Enter'){if(s.trim())this.done(s.trim());return 1;}if(k==='Backspace'){s=s.slice(0,-1);return 1;}if(k.length===1&&FONT[k]&&/[\w .\-!?']/.test(k)){if(s.length<max)s+=k;sfx('sel');return 1;}return 0;};const d=this.done;this.done=v=>{In.typing=null;d(v);};},
  tap(X,Y){const c=Math.floor((X-16)/21),r=Math.floor((Y-52)/14);if(c<0||c>9||r<0||r>6)return 1;x=c;y=r;return tapA();},
  update(){if(nav('u'))y=(y+6)%7,sfx('sel');if(nav('d'))y=(y+1)%7,sfx('sel');if(nav('l'))x=(x+9)%10,sfx('sel');if(nav('r'))x=(x+1)%10,sfx('sel');if(hit('A')){if(y<6){if(s.length<max)s+=rows[y][x];sfx('sel');}else if(x<4){if(s.length<max)s+=' ';}else if(x<7)s=s.slice(0,-1);else if(s.trim()){sfx('ok');this.done(s.trim());}}if(hit('B')){s=s.slice(0,-1);sfx('no');}if(hit('S')&&s.trim())this.done(s.trim());},
- draw(){R_(0,0,SW,SH,'#f8c8d8');for(let i=0;i<12;i++)for(let j=0;j<8;j++)if((i+j)&1)R_(i*20,j*20,20,20,'#fad4e0');win(8,6,224,38,'pink');if(pic)X_.drawImage(pic,14,14);txt(title,40,13);txt(s,40,27,'#c04870',null);if((FR>>4)&1)R_(41+textW(s),35,6,1,'#c04870');win(8,48,224,108,'pink');rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(i===x&&j===y)R_(17+i*21,54+j*14,14,12,'#f8a8c0');txt(c,21+i*21,56+j*14);}));[['SPACE',0,4],['BACK',4,7],['OK!',7,10]].forEach(([t,a,b])=>{if(y===6&&x>=a&&x<b)R_(15+a*21,138,(b-a)*21-6,13,'#f8a8c0');txt(t,20+a*21,140);});if(!TOUCHY)txt('(You can type, too!)',118,13,'#c890a0',null);}});}
+ draw(){R_(0,0,SW,SH,'#f8c8d8');for(let i=0;i<12;i++)for(let j=0;j<8;j++)if((i+j)&1)R_(i*20,j*20,20,20,'#fad4e0');win(8,6,224,38,'pink');if(pic)X_.drawImage(pic,14,14);txt(title,40,13);txt(s,40,27,'#c04870',null);if((FR>>4)&1)R_(41+textW(s),35,6,1,'#c04870');win(8,48,224,108,'pink');rows.forEach((r,j)=>[...r].forEach((c,i)=>{if(i===x&&j===y)R_(17+i*21,54+j*14,14,12,'#f8a8c0');txt(c,21+i*21,56+j*14);}));[['SPACE',0,4],['BACK',4,7],['OK!',7,10]].forEach(([t,a,b])=>{if(y===6&&x>=a&&x<b)R_(15+a*21,138,(b-a)*21-6,13,'#f8a8c0');txt(t,20+a*21,140);});if(!TOUCHY)txtR('(You can type, too!)',226,textW(title)>74?27:13,'#c890a0',null);}});}
 // ---- cached cat pictures
 const PIC={};const hueRot=(h,d)=>{const q=hex2rgb(h),[H,S_,L_]=rgb2hsl(...q);const r=hsl2rgb(H+d,Math.min(1,S_*1.1+.06),L_);return'#'+r.map(v=>v.toString(16).padStart(2,'0')).join('');};
 function artOf(n,sh){const a=ART[n-1];if(!sh)return a;const c={};for(const k in a.c)c[k]=k==='e'||k==='b'?a.c[k]:hueRot(a.c[k],[150,200,90,250][n%4]);return{...a,c};}
@@ -2649,7 +2649,7 @@ function itemIcon(k){if(ICON[k])return ICON[k];const b=new Buf(16,16),t=ITEMS[k]
  else if(k==='map'||k==='air'){b.box(2,3,12,10,'#f0e0b0','#806040');b.rect(4,6,4,1,'#58a050').rect(8,8,4,1,'#5080d0').rect(5,10,3,1,'#d05050');}else if(k==='rod'){for(let i=0;i<11;i++)b.rect(2+i,13-i,2,1,'#a07040');b.rect(13,3,1,8,'#c0c8d0');}else{b.box(3,6,10,4,'#c0c8d0','#505868');b.box(3,4,3,8,'#e05060','#602030');}
  return ICON[k]=bufc(b);}
 // ---- saving
-function save(){try{localStorage.setItem(SVK,JSON.stringify(G));return true;}catch(e){return false;}}
+function save(){if(SAVELOCK)return true;try{const g=G.map==='visit'?{...G,map:'world',x:G.out[0],y:G.out[1]}:G;localStorage.setItem(SVK,JSON.stringify(g));cldDirty();return true;}catch(e){return false;}}
 function loadSave(){try{const s=localStorage.getItem(SVK);return s?JSON.parse(s):null;}catch(e){return null;}}
 function saveCode(){return btoa(unescape(encodeURIComponent(JSON.stringify(G))));}
 function fromCode(c){try{const g=JSON.parse(decodeURIComponent(escape(atob(c.trim()))));return g&&g.v&&g.party?g:null;}catch(e){return null;}}
@@ -2894,7 +2894,7 @@ async function bagMenu(o={}){let p=o.pk!==undefined?o.pk:lastP,i=0,top=0;const l
 const shadeH=h=>'#'+hex2rgb(h).map(v=>Math.min(255,v+14).toString(16).padStart(2,'0')).join('');
 const BAGP={};function blob_c(x,y){if(!BAGP.c){const b=new Buf(44,48);b.rect(10,6,3,8,'#503028').rect(31,6,3,8,'#503028');blob_(b,22,28,16,16,'#e88858');blob_(b,12,10,4,6,'#e88858');blob_(b,32,10,4,6,'#e88858');blob_(b,22,33,10,8,'#f8c898');b.rect(15,22,3,4,'#402830').rect(26,22,3,4,'#402830').rect(20,27,4,2,'#c05060');b.rect(12,38,20,1,'#b86838');BAGP.c=bufc(b);}X_.drawImage(BAGP.c,x-22,y-24+((FR>>5)&1));}
 // ---- shop
-async function shop(list,who='CLERK'){while(1){const i=await ask(who+'|Welcome to the Paw Mart! How can I help you?',['Buy','Sell','Bye']);if(i===0){let k=0;while(1){const L=list.map(q=>({t:ITEMS[q].n,r:'$'+ITEMS[q].p}));k=await pick(L,{x:84,y:4,w:152,vis:7,i:Math.max(0,k),sty:'shop',under(j){win(4,4,76,22,'shop');txtR('$'+G.money,73,11);win(4,30,76,36,'shop');X_.drawImage(itemIcon(list[j]),32,36);txtC('Own '+has(list[j]),42,54,'#a07850',null);win(2,116,236,42);wtxt(ITEMS[list[j]].d,12,123,214,'#404048','#d8d8d0',14,2);}});if(k<0)break;const it=ITEMS[list[k]],mx=Math.min(99,Math.floor(G.money/it.p));if(mx<1){await say(who+'|Oh, sweetie. You cannot afford that one.');continue;}const n=await askNum(it.n+'? How many would you like?',mx,it.p);if(!n)continue;G.money-=n*it.p;give(list[k],n);sfx('buy');if(it.t==='ball'&&n>=10){give('silk',1);await say(who+'|Thank you! Here, have a SILK BALL on the house!');}else await say(who+'|Here you go! Thank you kindly!');}}
+async function shop(list,who='CLERK'){while(1){const tw=G.isl&&/^mart_(\w+)/.exec(G.map),i0=await ask(who+'|Welcome to the Paw Mart! How can I help you?',tw?['Buy','Sell','Island corner','Bye']:['Buy','Sell','Bye']),i=tw&&i0>=2?i0-1:i0;if(tw&&i0===2){await islBuy(tw[1]);continue;}if(i===0){let k=0;while(1){const L=list.map(q=>({t:ITEMS[q].n,r:'$'+ITEMS[q].p}));k=await pick(L,{x:84,y:4,w:152,vis:7,i:Math.max(0,k),sty:'shop',under(j){win(4,4,76,22,'shop');txtR('$'+G.money,73,11);win(4,30,76,36,'shop');X_.drawImage(itemIcon(list[j]),32,36);txtC('Own '+has(list[j]),42,54,'#a07850',null);win(2,116,236,42);wtxt(ITEMS[list[j]].d,12,123,214,'#404048','#d8d8d0',14,2);}});if(k<0)break;const it=ITEMS[list[k]],mx=Math.min(99,Math.floor(G.money/it.p));if(mx<1){await say(who+'|Oh, sweetie. You cannot afford that one.');continue;}const n=await askNum(it.n+'? How many would you like?',mx,it.p);if(!n)continue;G.money-=n*it.p;give(list[k],n);sfx('buy');if(it.t==='ball'&&n>=10){give('silk',1);await say(who+'|Thank you! Here, have a SILK BALL on the house!');}else await say(who+'|Here you go! Thank you kindly!');}}
   else if(i===1){while(1){const r=await bagMenu({choose:T=>T.t!=='key'&&T.p>0});if(!r)break;const it=ITEMS[r],pr=Math.floor(it.p/2);const n=await askNum('Sell '+it.n+' for $'+pr+' each?',has(r),pr);if(n){give(r,-n);G.money+=n*pr;sfx('buy');await say('Sold for $'+n*pr+'!');}}}else{await say(who+'|Come back soon!');return;}}}
 async function decoShop(ids,who){while(1){const L=ids.map(q=>({t:F_[q].n,r:'$'+F_[q].p}));const k=await pick(L,{x:96,y:4,w:140,vis:7,i:decoShop.k||0,sty:'shop',under(j){const f=F_[ids[j]],s=dspr(ids[j]);win(4,4,88,22,'shop');txtR('$'+G.money,84,11);win(4,30,88,82,'shop');X_.drawImage(s,48-(s.width>>1),66-(s.height>>1));txtC('Own '+((G.own[ids[j]]||0)+G.deco.filter(d=>d.f===ids[j]).length),48,98,'#a07850',null);win(2,116,236,42);wtxt((f.desc||'A lovely thing for your room.')+' '+(f.t==='wall'?'(Goes on the wall.)':f.w+'x'+f.h+' tiles.'),12,123,214,'#404048','#d8d8d0',14,2);}});if(k<0)return;decoShop.k=k;const f=F_[ids[k]];if(G.money<f.p){sfx('no');await say(who+'|Your wallet is purring very quietly. That is not enough money.');continue;}if(await yes(who+'|The '+f.n+' for $'+f.p+'?')){G.money-=f.p;G.own[ids[k]]=(G.own[ids[k]]||0)+1;sfx('buy');await say(who+'|Wonderful taste! We already threw it through your bedroom window. Gently.');}}}
 const DS={};const dspr=id=>DS[id]||(DS[id]=bufc(furnSpr(id)));
@@ -2907,7 +2907,7 @@ async function dexMenu(){let i=dexMenu.i||0,top=0;const N=DEX.length-1,cnt=o=>Ob
 async function catRoom(){let i=0,side=0,pi=0,top=0,hold=null;const C=8;while(1){const r=await push({full:1,tap(X,Y){if(X<46){const k=Math.floor((Y-9)/20);if(k<0||k>=G.party.length)return 1;const q=side&&pi===k;side=1;pi=k;return q?tapA():(sfx('sel'),1);}const c=Math.floor((X-54)/22),r=Math.floor((Y-22)/21),k=(top+r)*C+c;if(c<0||c>=C||r<0||r>4||k>=G.box.length)return 1;const q=!side&&i===k;side=0;i=k;return q?tapA():(sfx('sel'),1);},update(){const n=G.box.length,s=i+side*999+pi*99;if(side===0){if(nav('l')){if(i%C===0)side=1;else i--;}if(nav('r')&&i%C<C-1&&i+1<n)i++;if(nav('u')&&i>=C)i-=C;if(nav('d')&&i+C<n)i+=C;}else{if(nav('r'))side=0;if(nav('u')&&pi>0)pi--;if(nav('d')&&pi<G.party.length-1)pi++;}i=clamp(i,0,Math.max(0,n-1));if(s!==i+side*999+pi*99)sfx('sel');const row=i/C|0;if(row<top)top=row;if(row>top+4)top=row-4;if(hit('A')&&(side||n)){sfx('ok');this.done(1);}if(hit('B')||hit('S')){sfx('no');this.done(0);}},
   draw(){bgPat('#f0c0a0','#f8ccb0');win(4,4,40,130,'pink');G.party.forEach((m,k)=>{const y=10+k*20;if(side&&k===pi)R_(9,y-1,30,18,'#f8a8c0');X_.drawImage(follow(m.n,m.sh)[side&&k===pi?['d0','d1','d0','d2'][(FR>>3)&3]:'d0'],15,y);});win(48,4,188,130,'shop');txt('CAT ROOM',56,10,'#a05828',null);txtR(G.box.length+' cats napping',228,10,'#c09060',null);for(let k=0;k<C*5;k++){const q=top*C+k,m=G.box[q];if(!m)continue;const x=56+(k%C)*22,y=24+(k/C|0)*21;if(!side&&q===i)R_(x-2,y-2,20,20,'#f8c8a0');X_.drawImage(follow(m.n,m.sh)[!side&&q===i?['d0','d1','d0','d2'][(FR>>3)&3]:'d0'],x,y);if(G.room.includes(m.id))R_(x+13,y,3,3,'#f06088');}win(4,136,232,20);const m=side?G.party[pi]:G.box[i];if(m){txt(nameOf(m)+(m.sh?' ★':'')+'  Lv'+m.lv,12,142);txtR(DEX[m.n].types.join(' / '),228,142,'#808098',null);}else txt('No cats here yet. Eerie.',12,142);}});
   if(!r)return;if(side){const m=G.party[pi],j=await pick(['Send to nap','Summary','In my room: '+(G.room.includes(m.id)?'yes':'no'),'Cancel'],{y:60});if(j===0){if(G.party.length<2||!G.party.some((q,k)=>k!==pi&&q.hp>0)){await say('You need at least one healthy cat with you!');continue;}healMon(m);G.party.splice(pi,1);G.box.push(m);pi=Math.min(pi,G.party.length-1);sfx('shake');}if(j===1)await summary(G.party,pi);if(j===2)await roomToggle(m);}
-  else{const m=G.box[i],j=await pick(['Take along','Summary','Pet','In my room: '+(G.room.includes(m.id)?'yes':'no'),'Say goodbye','Cancel'],{y:40});if(j===0){if(G.party.length>=6){const k=await partyMenu({pick:1,msg:'Swap with which cat?'});if(k<0)continue;const a=G.party[k];healMon(a);G.party[k]=m;G.box[i]=a;}else{G.box.splice(i,1);G.party.push(m);}sfx('ok');cry(m.n);}if(j===1)i=await summary(G.box,i);if(j===2)await petGame(m);if(j===3)await roomToggle(m);if(j===4){if(DEX[m.n].n>=101||m.n===94){await say(nameOf(m)+' refuses to leave. It likes you too much.');continue;}if(await yes('Really say goodbye to '+nameOf(m)+'? It will live on a farm. A REAL farm. With snacks.')){G.box.splice(i,1);G.room=G.room.filter(q=>q!==m.id);await say(nameOf(m)+' gave you a slow blink and trotted off to the farm. Bye, '+nameOf(m)+'!');}}}}}
+  else{const m=G.box[i],j=await pick(['Take along','Summary','Pet','In my room: '+(G.room.includes(m.id)?'yes':'no'),'Say goodbye',...(G.isl?['On the island: '+(G.isl.no.includes(m.id)?'no':'yes')]:[]),'Cancel'],{y:40});if(j===0){if(G.party.length>=6){const k=await partyMenu({pick:1,msg:'Swap with which cat?'});if(k<0)continue;const a=G.party[k];healMon(a);G.party[k]=m;G.box[i]=a;}else{G.box.splice(i,1);G.party.push(m);}sfx('ok');cry(m.n);}if(j===1)i=await summary(G.box,i);if(j===2)await petGame(m);if(j===3)await roomToggle(m);if(j===5&&G.isl){const n=G.isl.no;if(n.includes(m.id)){n.splice(n.indexOf(m.id),1);await say(nameOf(m)+' takes the next boat to '+G.isl.n+'!');}else{n.push(m.id);await say(nameOf(m)+' stays here, on the warm radiator.');}}if(j===4){if(DEX[m.n].n>=101||m.n===94){await say(nameOf(m)+' refuses to leave. It likes you too much.');continue;}if(await yes('Really say goodbye to '+nameOf(m)+'? It will live on a farm. A REAL farm. With snacks.')){G.box.splice(i,1);G.room=G.room.filter(q=>q!==m.id);await say(nameOf(m)+' gave you a slow blink and trotted off to the farm. Bye, '+nameOf(m)+'!');}}}}}
 async function roomToggle(m){if(G.room.includes(m.id)){G.room=G.room.filter(q=>q!==m.id);await say(nameOf(m)+' packed its little blanket and left your room.');}else if(G.room.length>=8)await say('Your room is at maximum cat. (Eight cats. That is the law.)');else{G.room.push(m.id);await say(nameOf(m)+' will hang out in your room now!');}}
 // ---- region map
 // two pictures: the whole of NYANTO (it looks like somebody, doesn't it?) and the SARDINE ISLES
@@ -2932,11 +2932,11 @@ const badgeN=()=>{let n=0;for(let i=0;i<8;i++)n+=G.badges>>i&1;return n;};
 function card(){return push({full:1,update(){if(hit('A')||hit('B')||hit('S'))this.done();},draw(){bgPat('#f0b0c8','#f8bcd4');win(8,8,224,144,'pink');txt('TRAINER CARD',18,16,'#c04870',null);txt(G.name,18,32);txt('Money  $'+G.money,18,46);txt('Friends  '+Object.keys(G.got).length+' / '+(DEX.length-1),18,60);const t=G.time/3600|0;txt('Play time  '+(t/60|0)+'h '+(t%60)+'m',18,74);txt('Arcade tokens  '+G.tok,18,88);X_.drawImage(bigPic(lookOf('me')),156,16);txt('BADGES',18,106,'#c04870',null);BADGE.forEach((b,i)=>{const x=20+i*26,y=120,h=G.badges>>i&1;R_(x+3,y+7,13,10,h?ramp0(b[1],2):'#e0c8d0');R_(x+4,y+8,11,8,h?b[1]:'#ecd8e0');for(const[u,v]of[[0,3],[5,0],[10,0],[15,3]]){R_(x+u,y+v,4,5,h?b[1]:'#ecd8e0');}if(h)R_(x+6,y+9,3,2,'#fff');});}});}
 const ramp0=(h,k)=>'rgb('+ramp(h)[k].join()+')';
 // ---- options / save
-async function options(){let i=0,q=0;while(1){const L=[{t:'Text speed',r:['slow','normal','fast'][OPT.spd-1]},{t:'Music',r:Math.round(OPT.music*10)+''},{t:'Sounds & meows',r:Math.round(OPT.sfx*10)+''},{t:'Always run',r:RUNS()?'yes':'no'},{t:'Copy save code'},{t:'Load save code'},'Done'];q=await pick(L,{x:40,y:20,w:160,i:q});if(q<0||q===6){saveOpt();return;}if(q===3){OPT.run=RUNS()?0:1;sfx('ok');continue;}i=q>3?q-1:q;if(i===0)OPT.spd=OPT.spd%3+1;if(i===1)OPT.music=OPT.music>=1?0:Math.round(OPT.music*10+1)/10;if(i===2)OPT.sfx=OPT.sfx>=1?0:Math.round(OPT.sfx*10+1)/10;AU.vol.m=OPT.music;AU.vol.s=OPT.sfx;auVol();sfx('ok');
+async function options(){let i=0,q=0;while(1){const L=[{t:'Text speed',r:['slow','normal','fast'][OPT.spd-1]},{t:'Music',r:Math.round(OPT.music*10)+''},{t:'Sounds & meows',r:Math.round(OPT.sfx*10)+''},{t:'Always run',r:RUNS()?'yes':'no'},{t:'Copy save code'},{t:'Load save code'},CLD&&!CLD.out?'Cloud: '+CLD.l:'Log in','Done'];q=await pick(L,{x:40,y:14,w:160,i:q});if(q<0||q===7){saveOpt();return;}if(q===6){await cloudMenu();continue;}if(q===3){OPT.run=RUNS()?0:1;sfx('ok');continue;}i=q>3?q-1:q;if(i===0)OPT.spd=OPT.spd%3+1;if(i===1)OPT.music=OPT.music>=1?0:Math.round(OPT.music*10+1)/10;if(i===2)OPT.sfx=OPT.sfx>=1?0:Math.round(OPT.sfx*10+1)/10;AU.vol.m=OPT.music;AU.vol.s=OPT.sfx;auVol();sfx('ok');
   if(i===3){let ok=0;try{await navigator.clipboard.writeText(saveCode());ok=1;}catch(e){try{window.prompt('Your save code:',saveCode());ok=2;}catch(e){}}await say(ok?'Your save code is ready! Paste it somewhere safe, or use it to continue on another computer.':'This browser will not let me copy it. Sorry!');}
   if(i===4){let c=null;try{c=window.prompt('Paste your save code:');}catch(e){}In.h={};const g=c&&fromCode(c);if(!g)await say('That code did not work.');else if(await yes('Replace your current adventure with this one?')){G=g;save();location.reload();}}}}
-async function saveMenu(){if(!await yes('Save your adventure?'))return;if(save()){sfx('item');await say(G.name+' saved the game! A small cat stamped the paperwork.');}else await say('Saving did not work in this browser! Use OPTIONS > Copy save code instead.');}
-async function startMenu(){let i=startMenu.i||0;while(1){const L=[];if(F('dex'))L.push('PURRDEX');if(G.party.length)L.push('CATS');L.push('BAG');if(F('dex'))L.push('DIARY');if(has('map'))L.push('MAP');if(G.map==='home2')L.push('DECORATE');if(has('roomba')&&G.map==='world')L.push(G.ride==='roomba'?'GET OFF':'ROOMBA');L.push(G.name,'SAVE','OPTIONS','CLOSE');sfx('ok');i=await pick(L,{y:4,i:Math.min(i,L.length-1),under(){if(G.map==='world'||1){win(2,2,96,34);txt((MAPS[G.map].name||ZONES[curZone()].n).slice(0,16),9,8);txt('$'+G.money,9,21,'#a07030',null);}}});if(i<0)return;startMenu.i=i;const t=L[i];if(t==='PURRDEX')await dexMenu();else if(t==='CATS')await partyMenu();else if(t==='BAG'){const r=await bagMenu();if(r)return r;}else if(t==='MAP'){const r=await useKey('map');if(r)return r;}else if(t==='DIARY')await diary();else if(t==='DECORATE'){await decorate();return;}else if(t==='ROOMBA'||t==='GET OFF'){toggleRoomba();return;}else if(i===L.length-4)await card();else if(t==='SAVE'){await saveMenu();return;}else if(t==='OPTIONS')await options();else return;}}
+async function saveMenu(){if(!await yes('Save your adventure?'))return;if(save()){sfx('item');let c='';if(CLD&&!CLD.out){CLD.hold=0;const r=await Promise.race([cldSync(),new Promise(z=>setTimeout(()=>z('net'),4000))]);if(r==='pend'){await cResolve();return;}c=r==='ok'?' Another small cat carried a copy up to the cloud.':' (The cloud is not answering. The copy will follow by itself.)';}await say(G.name+' saved the game! A small cat stamped the paperwork.'+c);}else await say('Saving did not work in this browser! Use OPTIONS > Copy save code instead.');}
+async function startMenu(){let i=startMenu.i||0;while(1){const L=[];if(F('dex'))L.push('PURRDEX');if(G.party.length)L.push('CATS');L.push('BAG');if(F('dex'))L.push('DIARY');if(has('map'))L.push('MAP');if(G.map==='home2'||G.map==='myisle')L.push('DECORATE');if(G.isl&&G.map==='world')L.push('ISLAND');if(M_.isl)L.push('GO HOME');if(has('roomba')&&G.map==='world')L.push(G.ride==='roomba'?'GET OFF':'ROOMBA');if(G.party.length)L.push('FRIENDS');L.push(G.name,'SAVE','OPTIONS','CLOSE');sfx('ok');i=await pick(L,{y:4,i:Math.min(i,L.length-1),under(){if(G.map==='world'||1){win(2,2,96,34);txt((MAPS[G.map].name||ZONES[curZone()].n).slice(0,16),9,8);txt('$'+G.money,9,21,'#a07030',null);}}});if(i<0)return;startMenu.i=i;const t=L[i];if(t==='PURRDEX')await dexMenu();else if(t==='CATS')await partyMenu();else if(t==='BAG'){const r=await bagMenu();if(r)return r;}else if(t==='MAP'){const r=await useKey('map');if(r)return r;}else if(t==='DIARY')await diary();else if(t==='DECORATE'){if(G.map==='myisle')await islDecor();else await decorate();return;}else if(t==='ISLAND')return islGo;else if(t==='FRIENDS'){const r=await friends();if(r)return r;return;}else if(t==='GO HOME')return islHome;else if(t==='ROOMBA'||t==='GET OFF'){toggleRoomba();return;}else if(i===L.length-4)await card();else if(t==='SAVE'){await saveMenu();return;}else if(t==='OPTIONS')await options();else return;}}
 
 // ===== game.js
 // ---------- game.js : the overworld ----------
@@ -2952,7 +2952,7 @@ const drop_=(M,x,y,a,b)=>M.out&&cliffy(M,y*M.w+x,(y+b)*M.w+x+a);
 for(const id in MAPS){const M=MAPS[id];if(M.in)for(const f of M.furn)if(F_[f.f].t==='wall'){M.g[f.y*M.w+f.x]=g_.wall;M.o[f.y*M.w+f.x]=OB.block;}M.slide=M.slide||id==='gym7';}
 function roomBuild(){const M=MAPS.home2;M.style=G.wall;M.furn=G.deco;M.tc=null;for(let y=0;y<M.h;y++)for(let x=0;x<M.w;x++){const i=y*M.w+x;M.g[i]=y<2?g_.wall:g_[G.floor]||g_.wood;M.o[i]=y<2?OB.block:0;}M.g[2*M.w]=g_.black;for(const f of G.deco){const q=F_[f.f];if(q.t==='rug'||q.t==='wall')continue;for(let b=0;b<q.h;b++)for(let a=0;a<q.w;a++)if(inB(M,f.x+a,f.y+b))M.o[(f.y+b)*M.w+f.x+a]=OB.block;}}
 // ---- entities
-function loadEnts(){ENTS=[];const L=NPCS[G.map]||[];for(const e of L){if(e.if&&!e.if())continue;if(e.item&&F('i_'+e.id))continue;const n={...e,src:e,ox:0,oy:0,fr:0,hx:e.x,hy:e.y,w:60+Math.random()*120|0,dir:e.dir||'d'};ENTS.push(n);}
+function loadEnts(){ENTS=[];const L=NPCS[G.map]||[];for(const e of L){if(e.if&&!e.if())continue;if(e.tr&&G.isl&&/^[rm]_/.test(e.id)&&isRes(e.id))continue;if(e.item&&F('i_'+e.id))continue;const n={...e,src:e,ox:0,oy:0,fr:0,hx:e.x,hy:e.y,w:60+Math.random()*120|0,dir:e.dir||'d'};ENTS.push(n);}
  if(M_&&M_.onEnts)M_.onEnts();
  if(G.map==='home2'){const L=[...G.party,...G.box].filter(m=>G.room.includes(m.id));for(const m of L){const s=freeSpots();if(!s.length)break;const q=s[Math.random()*s.length|0];ENTS.push({x:q[0],y:q[1],hx:q[0],hy:q[1],dir:'dlr'[Math.random()*3|0],cat:m.n,sh:m.sh,pet:m,mv:99,ox:0,oy:0,fr:0,w:Math.random()*200|0});}}}
 const freeSpots=()=>{const M=M_,o=[];for(let y=2;y<M.h;y++)for(let x=1;x<M.w;x++)if(!M.o[y*M.w+x]&&!(x===G.x&&y===G.y)&&!entAt(x,y))o.push([x,y]);return o;};
@@ -2960,7 +2960,7 @@ const entAt=(x,y)=>ENTS.find(e=>(e.x===x&&e.y===y||e.fw&&x>=e.x&&y>=e.y&&x<e.x+e
 function solid(x,y,o={}){const M=M_;if(!inB(M,x,y))return true;const i=y*M.w+x,g=M.g[i],b=M.o[i];if(SOLID_O.has(b)||b===OB.plot||b===OB.ivy&&!has('claws')||M.pits&&pitAt(x,y))return true;if(g===g_.cliff||g===g_.wall||g===g_.lava)return true;if(g===g_.water&&!(o.swim||G.ride==='duck'))return true;return false;}
 // ---- changing maps
 async function warp(map,x,y,dir,o={}){if(!o.quiet)sfx('door');await fade(1,10);setMap(map,x,y,dir);await wait(4);await fade(0,10);}
-function setMap(map,x,y,dir){if(G.map==='world'&&map!=='world')G.out=[G.x,G.y];G.map=map;G.x=x;G.y=y;G.dir=dir||G.dir;M_=MAPS[map];if(map!=='world')G.ride=null;else if(M_.g[wi(x,y)]===g_.water)G.ride='duck';if(map==='lg0'&&!(F('e4')&&!F('e5')))for(let i=1;i<6;i++)G.f['e'+i]=0;if(map==='home2')roomBuild();PL.ox=PL.oy=0;PL.mv=0;PL.fol=null;SCN.k='';loadEnts();if(map==='world'&&!window.__nodraw){const cx=x*16-112,cy=y*16-70;for(let b=Math.floor(cy/CHK);b<=Math.floor((cy+SH)/CHK);b++)for(let a=Math.floor(cx/CHK);a<=Math.floor((cx+SW)/CHK);a++)if(a>=0&&b>=0&&a*CHK<WW*16&&b*CHK<WH*16)landC(a,b);warmUp(900);}areaMus();if(map!=='world')bann.t='';zoneIn(1);if(G.party.length)save();}
+function setMap(map,x,y,dir){if(G.map==='world'&&map!=='world')G.out=[G.x,G.y];G.map=map;G.x=x;G.y=y;G.dir=dir||G.dir;if(map==='myisle')islMake(map,G.isl);M_=MAPS[map];if(map!=='world')G.ride=null;else if(M_.g[wi(x,y)]===g_.water)G.ride='duck';if(map==='lg0'&&!(F('e4')&&!F('e5')))for(let i=1;i<6;i++)G.f['e'+i]=0;if(map==='home2')roomBuild();PL.ox=PL.oy=0;PL.mv=0;PL.fol=null;SCN.k='';loadEnts();if(map==='world'&&!window.__nodraw){const cx=x*16-112,cy=y*16-70;for(let b=Math.floor(cy/CHK);b<=Math.floor((cy+SH)/CHK);b++)for(let a=Math.floor(cx/CHK);a<=Math.floor((cx+SW)/CHK);a++)if(a>=0&&b>=0&&a*CHK<WW*16&&b*CHK<WH*16)landC(a,b);warmUp(900);}areaMus();if(map!=='world')bann.t='';zoneIn(1);if(G.party.length)save();}
 function areaMus(){const z=ZONES[curZone()];music(G.ride==='duck'?'harbor':M_.mus&&!M_.out?M_.mus:z?z.mus:'home');}
 function zoneIn(force){if(G.map!=='world')return;const z=curZone();if(!z||(z===PL.zone&&!force))return;const old=PL.zone;PL.zone=z;setF('v_'+z);if(old!==z||force){if(old!==z){bann={t:ZONES[z].n,k:150};}areaMus();}}
 function entryOf(id){const M=MAPS[id];if(M.mark.E)return[...M.mark.E,'u'];for(const k in M.warps)if(M.warps[k].map==='world'&&M.warps[k].exit){const[x,y]=k.split(',').map(Number);return[x,y-1,'u'];}return[1,1,'d'];}
@@ -2994,7 +2994,7 @@ const pace=()=>{const L=G.party.map(m=>m.lv).sort((a,b)=>b-a).slice(0,3);return 
 function meet(team,key,plus){const top=Math.max(...team.map(m=>m.lv)),n=Math.min(5,G.f['lo_'+key]||0),d=Math.round(Math.max(0,Math.min(top-pace()-plus,top*.4)))+n*2;if(!d)return team;return team.map(m=>{const q=mk(m.n,Math.max(2,m.lv-d),{sh:0,aff:m.aff});q.iv=m.iv.slice();q.xl=m.lv;q.hp=maxHp(q);return q;});}
 const lostTo=k=>{G.f['lo_'+k]=(G.f['lo_'+k]||0)+1;},wonFrom=k=>{delete G.f['lo_'+k];};
 async function fightTr(t,o={}){let team=typeof t.team==='function'?t.team():mkTeam(t.team);const key=G.map+'|'+t.name,top=Math.max(...team.map(m=>m.lv));if(t.boss)team.forEach(m=>{m.iv=m.iv.map(()=>12);m.hp=maxHp(m);});team=meet(team,key,t.boss?1:-1);const T={name:t.name,cls:t.cls,look:t.look,team,boss:t.boss,pot:t.pot||0,lose:t.lose,money:t.money||top*(t.boss?90:26)};const r=await battle({trn:T,bg:bgHere(),mus:t.mus,...o});if(r==='lose'){lostTo(key);await blackout(1);return false;}wonFrom(key);areaMus();await fade(0,14);return true;}
-async function engage(e,walk){const T=e.tr;await run(async()=>{music('gym');await emote(e);if(walk){const[a,b]=DV[e.dir];while(Math.abs(e.x-G.x)+Math.abs(e.y-G.y)>1)await step1(e,e.dir,10);}G.dir=OPP[e.dir];for(const l of[].concat(T.say))await say(T.name+'|'+l);if(await fightTr({...T,look:T.look||e.look})){setF('t_'+e.id);if(T.after)await T.after(e);loadKeep(e);}});}
+async function engage(e,walk){const T=e.tr;await run(async()=>{music('gym');await emote(e);if(walk){const[a,b]=DV[e.dir];while(Math.abs(e.x-G.x)+Math.abs(e.y-G.y)>1)await step1(e,e.dir,10);}G.dir=OPP[e.dir];for(const l of[].concat(T.say))await say(T.name+'|'+l);if(await fightTr({...T,look:T.look||e.look})){setF('t_'+e.id);if(T.after)await T.after(e);loadKeep(e);if(G.isl&&!F('islh')){setF('islh');await say('(If you talk to '+T.name+' again, you can ask them to move to '+G.isl.n+'!)');}}});}
 function loadKeep(e){e.src.x=e.x;e.src.y=e.y;}
 function sightCheck(){for(const e of ENTS){if(!e.tr||F('t_'+e.id)||e.tr.talk)continue;const[a,b]=DV[e.dir],n=e.sight||4;for(let k=1;k<=n;k++){const x=e.x+a*k,y=e.y+b*k;if(x===G.x&&y===G.y){engage(e,1);return true;}if(solid(x,y)||entAt(x,y)||M_.o[y*M_.w+x]===OB.ledge||drop_(M_,x-a,y-b,a,b))break;}}return false;}
 // ---- talking to things
@@ -3003,10 +3003,11 @@ async function talk(e){const old=e.dir;if(!e.big&&!e.item&&!e.still)faceTo(e,G.x
  if(e.roam){await meetCat(e);return;}
  if(e.pet){cry(e.pet.n);const i=await ask(nameOf(e.pet)+' '+['looks up at you.','is having a great time.','wants attention. Now.','pretends not to see you.'][FR%4],['Pet','Pick up','Nothing']);if(i===0)await petGame(e.pet);if(i===1){G.room=G.room.filter(q=>q!==e.pet.id);gone(e);await say(nameOf(e.pet)+' will rest for now.');}return;}
  if(e.tr&&!F('t_'+e.id)){await engage(e,0);return;}
- if(e.tr&&F('t_'+e.id)&&e.tr.post){await say(e.tr.name+'|'+(typeof e.tr.post==='function'?e.tr.post():e.tr.post));return;}
+ if(e.tr&&F('t_'+e.id)&&e.tr.post){await say(e.tr.name+'|'+(typeof e.tr.post==='function'?e.tr.post():e.tr.post));await askRes(e.id,e.tr.name,e.tr.cls,e.tr.look||e.look,e.tr.post);return;}
  if(typeof e.t==='function')await e.t(e);else if(e.t)await say(...e.t.map(l=>e.name&&!l.includes('|')?e.name+'|'+l:l));else if(e.cat){cry(e.cat);await say('Mrow!');}e.dir=e.still?old:e.dir;}
-async function interact(){const M=M_,[a,b]=DV[G.dir];let x=G.x+a,y=G.y+b;const f=PL.fol;let e=entAt(x,y);if(!e&&inB(M,x,y)&&M.in&&(M.furn.some(q=>/^counter/.test(q.f)&&q.x===x&&q.y===y)))e=entAt(x+a,y+b);if(e){await run(()=>talk(e));return;}
+async function interact(){const M=M_,[a,b]=DV[G.dir];let x=G.x+a,y=G.y+b;const f=PL.fol;let e=entAt(x,y);const pl=onlAt(x,y);if(pl){await run(()=>onlTalk(pl));return;}if(!e&&inB(M,x,y)&&M.in&&(M.furn.some(q=>/^counter/.test(q.f)&&q.x===x&&q.y===y)))e=entAt(x+a,y+b);if(e){await run(()=>talk(e));return;}
  if(G.map==='world'){const s=WORLD.signs[x+','+y];if(s&&WORLD.o[wi(x,y)]===OB.sign){await run(()=>say(SIGNS[s]||'It says: MEOW.'));return;}if(WORLD.o[wi(x,y)]===OB.plot){await run(()=>plot(x+','+y));return;}if(WORLD.o[wi(x,y)]===OB.ivy){await run(()=>useIvy(x,y));return;}if(WORLD.o[wi(x,y)]===OB.dive){await run(()=>diveAt(x+','+y));return;}if(WORLD.o[wi(x,y)]===OB.prop){const p=propAt(x,y);if(p){await run(()=>useProp(p));return;}}if(WORLD.o[wi(x,y)]===OB.small){await run(()=>useSmall(wi(x,y)));return;}}
+ if(M.isl&&inB(M,x,y)){let d=0;await run(async()=>{d=await islUse(x,y);});if(d)return;}
  if(inB(M,x,y)){const i=y*M.w+x;if(M.g[i]===g_.water&&G.ride!=='duck'&&M.id!=='gym3'){await run(()=>atWater(x,y));return;}
   const q=M.furn&&M.furn.find(q=>{const f=F_[q.f];return f.t!=='rug'&&x>=q.x&&x<q.x+f.w&&y>=q.y&&y<q.y+f.h;});if(q){await run(()=>useFurn(q.f,q));return;}if(M.o[i]===OB.rock&&FR%5===0){await run(()=>say('It is a rock. You feel oddly calm.'));return;}}
  if(f&&f.shown&&f.x===x&&f.y===y&&G.party.length){await run(async()=>{const m=G.party[0];cry(m.n);PL.fem=60;await wait(20);m.aff=Math.min(255,(m.aff||0)+1);await say(...[FOLT[(FR>>1)%FOLT.length].replace(/@/g,nameOf(m))]);});}}
@@ -3035,7 +3036,7 @@ async function decorate(){let x=5,y=4,held=null;const M=MAPS.home2;const cat=()=
  PL.hide=hid;roomBuild();if(solid(G.x,G.y)){G.x=1;G.y=2;}loadEnts();save();}
 // ---- key items
 function toggleRoomba(){if(G.ride==='duck'||G.map!=='world')return sfx('no');G.ride=G.ride==='roomba'?null:'roomba';sfx(G.ride?'hop':'no');PL.fol=null;}
-async function useKey(k){if(k==='rod'){const[a,b]=DV[G.dir],x=G.x+a,y=G.y+b;if(inB(M_,x,y)&&M_.g[y*M_.w+x]===g_.water)return()=>fishing();await say('You need to face some water first.');}
+async function useKey(k){if(k==='whist'){if(G.map==='world')return islGo;await say(M_.isl?'The boat is already here. It is pretending not to hear you.':'Not indoors! The boat would try to come in. It has done that before.');return null;}if(k==='rod'){const[a,b]=DV[G.dir],x=G.x+a,y=G.y+b;if(inB(M_,x,y)&&M_.g[y*M_.w+x]===g_.water)return()=>fishing();await say('You need to face some water first.');}
  else if(k==='roomba'){if(G.map!=='world'){await say('Not indoors! Think of the carpets!');}else return async()=>toggleRoomba();}
  else if(k==='map'||k==='air'){const can=has('air')&&G.map==='world'&&G.ride!=='duck';const t=await worldMap(can);if(t)return()=>flyTo(t);if(has('air')&&!can)await say('(You can only fly from outdoors.)');}
  else if(k==='ducky')await say('Face some water and press Z to ride it. Its eyes follow you.');else await say(ITEMS[k].d);return null;}
@@ -3054,7 +3055,7 @@ const dirOf=(x,y,X,Y)=>X>x?'r':X<x?'l':Y>y?'d':Y<y?'u':null;
 function recover(){for(const m of G.party){const h=maxHp(m);if(m.hp>0){m.zz=0;if(m.hp<h)m.hp=Math.min(h,m.hp+Math.max(1,h*.02|0));}else if((m.zz=(m.zz||0)+1)>=14){m.zz=0;m.hp=Math.ceil(h*.3);m.st='';bann={t:nameOf(m)+' woke up!',k:150};}}}
 function onStep(){G.steps++;if(G.steps%6===0)recover();const M=M_,i=G.y*M.w+G.x,key=G.x+','+G.y;if(G.map==='world'){zoneIn();if(M.o[i]===OB.ivy)ivyUp(G.x,G.y);}if(G.steps%40===0&&G.party[0])G.party[0].aff=Math.min(255,(G.party[0].aff||0)+1);
  const w=M.warps[key];if(w){run(()=>takeWarp(w));return;}
- const s=BEAT(G.map,G.x,G.y);if(s){run(s);return;}
+ const s=BEAT(G.map,G.x,G.y)||islBeat(G.map,G.x,G.y);if(s){run(s);return;}
  if(M.slide&&M.g[i]===g_.icecave){const[a,b]=[PL.dx,PL.dy],x=G.x+a,y=G.y+b;if(!solid(x,y)&&!entAt(x,y)){go(a,b,6);PL.sl=1;return;}}PL.sl=0;
  if(sightCheck())return;
  if(G.rep>0){G.rep--;if(!G.rep){run(()=>say('The cucumber has gone soft. Wild cats are curious again.'));return;}}
@@ -3091,12 +3092,12 @@ function sprOf(o,d,f){return o[(d==='l'||d==='r'?'s':d)+f];}
 function blitP(o,d,f,x,y){const c=sprOf(o,d,f);if(d==='r')flipX(c,x,y);else X_.drawImage(c,x,y);}
 const over={full:1,
  update(){if(busy)return;if(PL.bk)PL.bk--;if(PL.mv)return;if(PL.bump>0)PL.bump--;else PL.fr=0;if(hit('A')){interact();return;}if(hit('S')){run(async()=>{const r=await startMenu();if(typeof r==='function')await r();});return;}if(hit('R')&&has('roomba')){toggleRoomba();return;}let d=null,b=0;for(const k of['u','d','l','r'])if(In.h[k]&&(!b||In.h[k]<b)){b=In.h[k];d=k;}if(d){if(G.dir!==d&&In.h[d]<5&&!PL.was){G.dir=d;return;}move(d);PL.was=1;}else PL.was=0;},
- tick(top){G.time=(G.time||0)+(FR%60===0?60:0);if(bann.k>0)bann.k--;if(PL.fem>0)PL.fem--;
+ tick(top){G.time=(G.time||0)+(FR%60===0?60:0);if(bann.k>0)bann.k--;if(PL.fem>0)PL.fem--;onlTick();
   if(PL.mv){PL.k++;const q=PL.k/PL.n;PL.ox=-PL.dx*16*(1-q);PL.oy=-PL.dy*16*(1-q)-(PL.hop?Math.sin(q*3.14)*10:0);PL.folq=q;if(!PL.sl)PL.fr=q<.5?1+(G.steps&1):0;if(q>=1){PL.mv=0;PL.ox=PL.oy=0;PL.fr=0;onStep();}}
-  if(!busy)roamers();if(!busy)for(const e of ENTS.slice()){if(e.em&&--e.em.k<=0)e.em=null;if(!e.mv||e.tr)continue;if(e.born>0)e.born--;if(e.fade&&--e.fade<=0){gone(e);continue;}if(G.map==='world'&&Math.abs(e.x-G.x)+Math.abs(e.y-G.y)>16)continue;if(e.go){e.k++;const q=e.k/(e.bolt?7:e.roam&&e.mood==='fond'?14:20);e.ox=-e.dx*16*(1-q);e.oy=-e.dy*16*(1-q);e.fr=1+((q*2)|0)%2;if(q>=1){e.go=0;e.ox=e.oy=e.fr=0;}continue;}if(e.roam){roamStep(e);continue;}if(--e.w<=0){e.w=50+Math.random()*170|0;const d='udlr'[Math.random()*4|0];e.dir=d;const[a,b]=DV[d],x=e.x+a,y=e.y+b;if(Math.random()<.6&&!drop_(M_,e.x,e.y,a,b)&&!solid(x,y)&&!entAt(x,y)&&!(x===G.x&&y===G.y)&&!(PL.fol&&PL.fol.x===x&&PL.fol.y===y)&&Math.abs(x-e.hx)<=(e.mv>1?e.mv:2)&&Math.abs(y-e.hy)<=(e.mv>1?e.mv:2)&&!M_.warps[x+','+y]&&(!M_.out||M_.o[y*M_.w+x]===0||M_.o[y*M_.w+x]===OB.flower)){e.go=1;e.k=0;e.dx=a;e.dy=b;e.x=x;e.y=y;}}}else for(const e of ENTS)if(e.em&&--e.em.k<=0)e.em=null;},
+  if(!busy)roamers();if(M_.isl&&!busy)islTick();if(!busy)for(const e of ENTS.slice()){if(e.em&&--e.em.k<=0)e.em=null;if(!e.mv||e.tr)continue;if(e.born>0)e.born--;if(e.fade&&--e.fade<=0){gone(e);continue;}if(G.map==='world'&&Math.abs(e.x-G.x)+Math.abs(e.y-G.y)>16)continue;if(e.go){e.k++;const q=e.k/(e.bolt||e.zoom?7:e.roam&&e.mood==='fond'?14:20);e.ox=-e.dx*16*(1-q);e.oy=-e.dy*16*(1-q);e.fr=1+((q*2)|0)%2;if(q>=1){e.go=0;e.ox=e.oy=e.fr=0;}continue;}if(e.roam){roamStep(e);continue;}if(--e.w<=0){e.w=e.zoom?(e.zoom--,1):50+Math.random()*170|0;const d='udlr'[Math.random()*4|0];e.dir=d;const[a,b]=DV[d],x=e.x+a,y=e.y+b;if(Math.random()<.6&&!drop_(M_,e.x,e.y,a,b)&&!solid(x,y)&&!entAt(x,y)&&!(x===G.x&&y===G.y)&&!(PL.fol&&PL.fol.x===x&&PL.fol.y===y)&&Math.abs(x-e.hx)<=(e.mv>1?e.mv:2)&&Math.abs(y-e.hy)<=(e.mv>1?e.mv:2)&&!M_.warps[x+','+y]&&(!M_.out||M_.o[y*M_.w+x]===0||M_.o[y*M_.w+x]===OB.flower)){e.go=1;e.k=0;e.dx=a;e.dy=b;e.x=x;e.y=y;}}}else for(const e of ENTS)if(e.em&&--e.em.k<=0)e.em=null;},
  draw(){const M=M_;if(!M)return;const px=G.x*16+PL.ox,py=G.y*16+PL.oy;let cx=Math.round(px-112),cy=Math.round(py-70+(PL.oy<-20?-PL.oy:0));const mw=M.w*16,mh=M.h*16;if(mw<=SW)cx=-((SW-mw)>>1);else cx=clamp(cx,0,mw-SW);if(mh<=SH)cy=-((SH-mh)>>1);else cy=clamp(cy,0,mh-SH);CAMX=cx;CAMY=cy;R_(0,0,SW,SH,'#141018');
   const x0=Math.floor(cx/16),y0=Math.floor(cy/16),fr=(FR>>4)&3,L=[];
-  if(M.out)drawLand(M,cx,cy,x0,y0,L);else if(M.cave){drawLand(natureOf(M),cx,cy,x0,y0,L);for(const k in M.warps){const[a,b]=k.split(',').map(Number),X=a*16-cx,Y=b*16-cy;if(X>-16&&Y>-32&&X<SW&&Y<SH)holeFx(M,M.warps[k],X,Y);}}else{
+  if(M.out)drawLand(M,cx,cy,x0,y0,L);else if(M.cave||M.isl){drawLand(natureOf(M),cx,cy,x0,y0,L);for(const k in M.warps){const[a,b]=k.split(',').map(Number),X=a*16-cx,Y=b*16-cy;if(X>-16&&Y>-32&&X<SW&&Y<SH)holeFx(M,M.warps[k],X,Y);}}else{
   for(let y=y0-1;y<=y0+13;y++)for(let x=x0-1;x<=x0+16;x++){if(!inB(M,x,y))continue;const i=y*M.w+x,X=x*16-cx,Y=y*16-cy;if(y>=y0&&y<=y0+10)X_.drawImage(groundC(M,x,y,fr),X,Y);
    if(M.o[i]===OB.rock){const k=M.cave?{ice:'snow',ember:'ember'}[M.kind]||'cave':'grey';L.push([y*16+16,()=>X_.drawImage(TC('rk'+k,()=>rockObj(k)),X,Y-2)]);}}}
   if(M.furn)for(const f of M.furn){const q=F_[f.f],s=dspr(f.f),X=f.x*16-cx,Y=(f.y+q.h)*16-s.height-cy;if(q.t==='rug')X_.drawImage(s,X,Y);else if(q.t==='wall')X_.drawImage(s,X,f.y*16-cy);else L.push([(f.y+q.h)*16-1,()=>X_.drawImage(s,X,Y)]);}
@@ -3104,10 +3105,10 @@ const over={full:1,
   for(const e of ENTS){const X=e.x*16+e.ox-cx,Y=e.y*16+e.oy-cy;if(X<-60||Y<-60||X>SW+60||Y>SH+80)continue;L.push([e.kind==='whirl'?-1e3:e.y*16+e.oy+16-(e.item?4:0),()=>{if(e.ghost)return;if(e.lkn)return drawLock(e,X,Y);if(e.gate)portal(X,Y,e.gate);else if(e.item)X_.drawImage(ballC(),X,Y);else if(e.spr){const c=TC('es'+e.spr,()=>smallB(SM_[e.spr],0));X_.drawImage(c,X+8-(c.width>>1),Y+16-c.height);if(FR%50<16)R_(X+4+(FR%16),Y+2,2,2,'#fff');}else if(e.big){const c=catPic(e.big,0,e.sh);if(DEX[e.big].final&&!e.calm)X_.drawImage(c.aura((FR>>3)&3),X+8-53,Y+15-89);X_.drawImage(c,X+8-53,Y+15-89-(((FR>>5)&1)&&!e.calm?1:0));}else if(e.dog!==undefined)blitP(dogC(e.dog),e.dir,e.fr||(FR>>4)%5===0?1:0,X,Y-1);else if(e.cat){if(e.born>0||e.fade)X_.globalAlpha=e.fade?e.fade/20:1-e.born/24;blitP(follow(e.cat,e.sh),e.dir,e.fr||(e.hap?1+((FR>>3)&1):0),X,Y-1);if(M.sea)helmet(X,Y-1);X_.globalAlpha=1;if(e.sh&&FR%40<16)for(let k=0;k<3;k++){const a=FR*.12+k*2.1,sx=X+7+Math.cos(a)*9|0,sy=Y+5+Math.sin(a)*7|0;R_(sx,sy-1,1,3,'#fff8b0');R_(sx-1,sy,3,1,'#fff8b0');}}else{shadow(X,Y);blitP(people(e.lk||lookOf(e.look)),e.dir,e.fr,X,Y-8);}if(e.em)bubble(X,Y-(e.big?74:e.cat?14:24),e.em.t);if(e.slp&&(FR>>4)%4<3)txt('z'.repeat(1+(FR>>4)%4),X+20,Y-46-((FR>>3)%8),'#fff','#486080');grassOver(M,e.x,e.y,X,Y);}]);}
   if(!PL.hide){const X=Math.round(px-cx),Y=Math.round(py-cy),f=PL.fol,lead=G.party.find(m=>m.hp>0);if(f&&f.shown&&lead&&!G.ride&&!PL.nofol){const q=PL.mv||busy?clamp(PL.folq===undefined?1:PL.folq,0,1):1,fx=(f.fx===undefined?f.x:f.fx)+(f.x-(f.fx===undefined?f.x:f.fx))*q,fy=(f.fy===undefined?f.y:f.fy)+(f.y-(f.fy===undefined?f.y:f.fy))*q;L.push([fy*16+15,()=>{const A=fx*16-cx,B_=fy*16-cy;blitP(follow(lead.n,lead.sh),PL.mv?f.d||G.dir:dirOf(f.x,f.y,G.x,G.y)||G.dir,PL.mv?1+((FR>>2)&1):0,A,B_-1);if(M.sea)helmet(A,B_-1);if(DEX[lead.n].final&&FR%14<7)R_(A+2+(FR*7)%12,B_+4-(FR%14),1,2,catG(lead.n));if(PL.fem>0)bubble(A,B_-14,'♥');grassOver(M,f.x,f.y,A,B_);}]);}
    L.push([G.y*16+16+PL.oy*.999+.1,()=>{if(PL.oy>-20)shadow(X,Y);if(G.ride==='duck'){const c=duckC();if(G.dir==='r')flipX(c,X-8,Y-2+((FR>>4)&1));else X_.drawImage(c,X-8,Y-2+((FR>>4)&1));}if(G.ride==='roomba')X_.drawImage(roomC(),X-3,Y+8);if(PL.oy<-20){X_.drawImage(dspr('box'),X,Y-2);}blitP(people(M_.sea?seaLook():lookOf('me')),G.dir,G.ride?0:PL.fr,X,Y-8-(G.ride==='duck'?5-((FR>>4)&1):G.ride?2:0));if(PL.oy<-20){R_(X+1,Y+6,14,8,'#c89858');R_(X+1,Y+6,14,1,'#705028');}grassOver(M,G.x,G.y,X,Y);if(PL.em)bubble(X,Y-24,PL.em);}]);}
-  L.sort((a,b)=>a[0]-b[0]);for(const q of L)q[1]();
+  onlDraw(L,cx,cy);L.sort((a,b)=>a[0]-b[0]);for(const q of L)q[1]();
   lockFx(cx,cy);if(M.night&&!(M.night===2&&F('light')))nightFx(px-cx+8,py-cy+4);else if(M.dark){const X=px-cx+8,Y=py-cy+4;X_.fillStyle='rgba(12,6,28,.32)';for(let y=0;y<SH;y+=8)for(let x=0;x<SW;x+=8){const d=Math.hypot(x+4-X,(y+4-Y)*1.2);if(d>54)X_.fillRect(x,y,8,8);if(d>84)X_.fillRect(x,y,8,8);}}
   if(M.sea)seaFx(cx,cy);if(M.dusk){X_.globalAlpha=.24;R_(0,0,SW,SH,'#201060');X_.globalAlpha=1;for(let i=0;i<14;i++)if((FR+i*31)%120<70)R_(((i*97+Math.sin(FR*.013+i*2)*24-cx*.9)%260+520)%260-10,((i*53+Math.sin(FR*.017+i)*14-cy*.9)%180+540)%180-10,2,2,'#f0ff98');}if(M.safari&&G.saf){win(4,4,86,20,'shop');txt('Snacks '+G.saf.n+'  '+G.saf.s,11,10,'#507030',null);}
-  if(M.out)ambient(cx,cy);if(over.fxd)over.fxd(cx,cy);
+  if(M.out||M.isl)ambient(cx,cy);if(over.fxd)over.fxd(cx,cy);
   if(bann.k>0&&bann.t){const q=Math.min(1,(150-bann.k)/12,bann.k/12),w=textW(bann.t)+24;win(6,-22+28*q,w,20,'shop');txt(bann.t,18,-22+28*q+6,'#a05828',null);}}};
 const lampT=()=>{const b=new Buf(16,38);b.rect(7,12,3,24,'#484860');b.box(4,34,9,4,'#606078','#282838');b.box(4,2,9,11,'#ffe890','#383850');b.rect(6,4,3,5,'#fffbe0');b.rect(3,1,2,2,'#383850').rect(12,1,2,2,'#383850');return b;};
 const catG=n=>ART[n-1].c.g||'#c090ff';
@@ -3143,7 +3144,7 @@ function waterFx(M,cx,cy,x0,y0){for(let y=y0;y<=y0+10;y++)for(let x=x0;x<=x0+15;
 const glowC=(c,r)=>PIC['gl'+c+r]||(PIC['gl'+c+r]=(()=>{const k=mkc(r*2,r*2),q=k.getContext('2d');for(let i=6;i>0;i--){q.globalAlpha=.09;q.fillStyle=c;q.beginPath();q.arc(r,r,r*i/6,0,7);q.fill();}return k;})());
 const HOUR=()=>{const d=new Date();return d.getHours()+d.getMinutes()/60;};
 const WX={snow:'snow',ash:'ash',coal:'ash',night:'fly',petal:'petal',autumn:'leaf',moss:'fly',cloud:'dust',lush:'butter',grass:'butter',dgrass:'fly',sand:'',mesa:'dustw',rock:''};
-function ambient(cx,cy){const z=ZONES[PL.zone];if(!z)return;const id=PL.zone,h=HOUR(),dark=!OPT.noday&&(h>=20.5||h<5.5),t=FR;let k=WX[z.b]||'';if(z.b==='sand'||z.t==='sea')k='gull';if(id==='oldp'||id==='kit'||id==='tmpl')k='petal';if(dark&&k==='butter')k='fly';
+function ambient(cx,cy){const id=M_.isl?'isle':PL.zone,z=ZONES[id];if(!z)return;const h=HOUR(),dark=!OPT.noday&&(h>=20.5||h<5.5),t=FR;let k=WX[z.b]||'';if(z.b==='sand'||z.t==='sea')k='gull';if(id==='oldp'||id==='kit'||id==='tmpl')k='petal';if(dark&&k==='butter')k='fly';
  // big soft clouds pass over the land
  if(!dark&&!['night','cloud'].includes(z.b)&&id!=='holl'){X_.globalAlpha=.07;X_.fillStyle='#102048';for(let i=0;i<3;i++){const x=((i*211+t*.22-cx*.95)%560+1120)%560-160,y=((i*137+t*.05-cy*.95)%380+760)%380-110;X_.beginPath();X_.ellipse(x,y,66,24,0,0,7);X_.ellipse(x+42,y+10,48,18,0,0,7);X_.ellipse(x-36,y+13,40,15,0,0,7);X_.fill();}X_.globalAlpha=1;}
  const N={snow:46,ash:22,petal:18,leaf:20,fly:16,butter:5,gull:3,dust:26,dustw:16}[k]||0;
@@ -3158,7 +3159,7 @@ function ambient(cx,cy){const z=ZONES[PL.zone];if(!z)return;const id=PL.zone,h=H
  if(a){X_.globalAlpha=a;R_(0,0,SW,SH,c);X_.globalAlpha=1;}
  if(id==='holl'||id==='r7'){for(let i=0;i<5;i++){X_.globalAlpha=.1;X_.fillStyle='#d8dcf0';const x=((i*163+t*(.12+i*.05)-cx*1.1)%480+960)%480-120,y=((i*61+Math.sin(t*.004+i)*10-cy*1.05)%230+460)%230-30;X_.beginPath();X_.ellipse(x,y,90,13,0,0,7);X_.ellipse(x+50,y+9,70,10,0,0,7);X_.fill();}X_.globalAlpha=1;}
  if(id==='frost'&&(dark||h>=18||h<7)){for(let i=0;i<24;i++){const q=Math.sin(t*.01+i*.5),x=i*10+q*3;X_.globalAlpha=.13;R_(x,0,10,30+q*12+Math.sin(i*.9+t*.006)*8,i%3?'#70ffc0':'#b090ff');}X_.globalAlpha=1;}
- if(a>=.12){X_.globalCompositeOperation='lighter';for(const p of WORLD.props){const q=PROPS[p.k];if(!q.glow)continue;const g=q.glow,X=p.x*16+q.w*8-cx,Y=(p.y+q.h)*16-(q.gy||q.up)-cy;if(X<-40||X>SW+40||Y<-40||Y>SH+50)continue;X_.globalAlpha=Math.min(1,a*3)*(.86+Math.sin(t*.09+p.x)*.08);X_.drawImage(glowC(typeof g==='string'?g:'#ffc860',26),X-26,Y-26);}X_.globalAlpha=1;X_.globalCompositeOperation='source-over';}}
+ if(a>=.12){X_.globalCompositeOperation='lighter';for(const p of(M_.isl?M_:WORLD).props){const q=PROPS[p.k];if(!q.glow)continue;const g=q.glow,X=p.x*16+q.w*8-cx,Y=(p.y+q.h)*16-(q.gy||q.up)-cy;if(X<-40||X>SW+40||Y<-40||Y>SH+50)continue;X_.globalAlpha=Math.min(1,a*3)*(.86+Math.sin(t*.09+p.x)*.08);X_.drawImage(glowC(typeof g==='string'?g:'#ffc860',26),X-26,Y-26);}X_.globalAlpha=1;X_.globalCompositeOperation='source-over';}}
 // ---- boot
 // a game from before the world grew: same cats, same badges, but you wake up in the last safe place, and your berries come with you
 function grow(g){if((g.v||1)<2)grow1(g);if(g.v<3)grow2(g);return g;}
@@ -3172,19 +3173,19 @@ function grow2(g){const f=g.f,b=i=>g.badges>>i&1,M=WORLD,add=(k,ok)=>{if(ok&&!g.
 // can somebody with these badges and these things walk (or paddle) from here to a cafe, or home?
 function wayHome(g,at){const G0=G,M=WORLD,B=new Map(),W=M.w,has_=k=>g.bag[k];G=g;const cl={};for(const l of M.locks)B.set(wi(l.x,l.y),l.k==='gate'?(cl[l.n]===undefined?cl[l.n]=!GUARD[l.n][3]():cl[l.n]):!g.f['lk_'+l.n]&&!has_(LOCKK[l.k].tool));for(const q of M.whirl)for(let k=0;k<9;k++)B.set(wi(q.x+k%3,q.y+(k/3|0)),!g.f['lk_'+q.n]&&!has_('plug'));G=G0;
  const s=wi(...at),R=new Uint8Array(M.g.length),Q=[s];R[s]=1;for(let h=0;h<Q.length;h++)for(const d of[1,-1,W,-W]){const i=Q[h];let j=i+d;if(j<0||j>=R.length||cliffy(M,i,j))continue;if(M.o[j]===OB.ledge){if(d!==W)continue;j+=W;}if(R[j]||M.o[j]===OB.ivy&&!has_('claws')||M.g[j]===g_.water&&!has_('ducky')||M.hard(j)||B.get(j))continue;const q=M.warps[(j%W)+','+(j/W|0)];if(q&&/^cafe|^home1$|^lg0$/.test(q.map))return true;R[j]=1;Q.push(j);}return false;}
-async function title(){music('title');const sv=loadSave();let k=0;const hero=[9,6,45,54,42,87,48];let hi=0;const st=[];for(let i=0;i<50;i++)st.push([rnd(i,1)*240,rnd(i,2)*110,rnd(i,3)]);
+async function title(){music('title');let sv=loadSave();let k=0;const hero=[9,6,45,54,42,87,48];let hi=0;const st=[];for(let i=0;i<50;i++)st.push([rnd(i,1)*240,rnd(i,2)*110,rnd(i,3)]);
  const lay={full:1,tick(){k++;if(k%260===0){hi=(hi+1)%hero.length;}},draw(){for(let y=0;y<SH;y+=4){const q=y/SH;R_(0,y,SW,4,`rgb(${40+q*190|0},${24+q*110|0},${84+q*90|0})`);}for(const s of st)if((FR+s[2]*100)%80>12)R_(s[0],s[1],s[2]>.8?2:1,s[2]>.8?2:1,'#fff4e0');X_.fillStyle='#fff0c8';X_.beginPath();X_.arc(120,92,46,0,7);X_.fill();X_.fillStyle='#ffe4a8';for(const[x,y,r]of[[100,78,7],[138,108,9],[142,76,4]]){X_.beginPath();X_.arc(x,y,r,0,7);X_.fill();}
   for(let i=0;i<12;i++){const x=i*24-((FR>>3)%24),h=16+rnd(i+(FR>>3)/24|0,9)*0+((i*7)%5)*3;R_(x,SH-30-h+16,26,60,'#4c2c5c');}R_(0,140,SW,20,'#38204c');const c=catPic(hero[hi]),q=k%260,x=q<16?(16-q)*14:q>246?-(q-246)*16:0;if(k>1){X_.drawImage(c.aura((FR>>3)&3),67+x,56);X_.drawImage(c,67+x,56);}
   logo(120,8);if((FR>>5)&1||menu)menu||txtC('PRESS  SPACE  (or tap)',120,148,'#fff8e0','#38204c');}};let menu=0;stack.push(lay);fadeA=1;fade(0,30);catPic(hero[0]).aura(0);
- await push({update(){if(hit('A')||hit('S')){sfx('ok');cry(hero[hi]);this.done();}}});menu=1;
- while(1){const L=sv?['Continue','New game','Options']:['New game','Options'];const i=await pick(L,{x:78,y:158-L.length*14-10,w:84,must:1,sty:'pink'});const t=L[i];if(t==='Options'){await options();continue;}
+ await push({update(){if(hit('A')||hit('S')){sfx('ok');cry(hero[hi]);this.done();}}});await cldTitle();sv=loadSave();menu=1;
+ while(1){const cl=CLD&&!CLD.out?'Cloud':'Log in',L=sv?['Continue','New game',cl,'Options']:['New game',cl,'Options'];const i=await pick(L,{x:78,y:158-L.length*14-10,w:84,must:1,sty:'pink'});const t=L[i];if(t==='Options'){await options();continue;}if(t===cl){await cloudMenu();sv=loadSave();continue;}
   if(t==='Continue'){await fade(1,16);{const d=(newGame(),G);G=Object.assign(d,grow(sv));}stack.splice(stack.indexOf(lay),1);stack.push(over);M_=MAPS[G.map];PL.zone=null;setMap(G.map,G.x,G.y,G.dir);if(solid(G.x,G.y)&&G.ride!=='duck'){const h=G.heal;setMap(h[0],h[1],h[2],'d');}await fade(0,16);if(G.moved){const mv=G.moved,tl=G.tools||[];delete G.moved;delete G.tools;save();run(async()=>{if(mv===1)await say('(While you were asleep, somebody stretched. NYANTO is a LOT bigger now.)','(Your cats, badges and things are all still here. The berries from your garden are in your bag.)');await say('(There are new things in the way out there: thorns, boulders, whirlpools and some VERY big rocks in the sea.)','(Behind every single one of them, something is hiding.)');if(tl.length)await say('(You find a parcel next to your pillow. "You have already been there, so you will need these. Love, MOM.")','(Inside: '+tl.map(k=>'the '+ITEMS[k].n.toUpperCase()).join(', ')+'!)');});}return;}
-  if(sv&&!await yes('Start over? Your old adventure will be replaced. (OPTIONS can copy a save code first.)'))continue;await fade(1,16);stack.splice(stack.indexOf(lay),1);newGame();stack.push(over);M_=MAPS.home2;roomBuild();busy++;await intro();busy--;return;}}
+  if(sv&&!await yes(CLD&&!CLD.out?'Start over? Your old adventure steps aside, and the CLOUD menu can bring it back.':'Start over? Your old adventure will be replaced. (OPTIONS can copy a save code first.)'))continue;if(sv)try{localStorage.setItem(BAK,cLoc());}catch(e){}await fade(1,16);stack.splice(stack.indexOf(lay),1);newGame();stack.push(over);M_=MAPS.home2;roomBuild();busy++;await intro();busy--;return;}}
 function logo(cx,y){if(!PIC.logo){const b=new Buf(216,44);const big=(t,x,y,z,c,o)=>{const q=new Buf(textW(t),10);putText(q,t,0,0,'#ffffff');const on=(i,j)=>i>=0&&j>=0&&i<q.w&&j<q.h&&q.d[(j*q.w+i)*4+3];for(let j=-3;j<10*z+3;j++)for(let i=-3;i<q.w*z+3;i++){let f=on(Math.floor(i/z),Math.floor(j/z));if(f){b.set(x+i,y+j,j<4*z?c[0]:c[1]);continue;}let near=0;for(let v=-2;v<=2&&!near;v++)for(let u=-2;u<=2;u++)if(on(Math.floor((i+u)/z),Math.floor((j+v)/z))){near=1;break;}if(near)b.set(x+i,y+j,o);}};const w=textW('PAWKET CATS')*2.6;big('PAWKET CATS',108-textW('PAWKET CATS')*1.5+2,8,3,['#fff0a0','#f8a8c0'],'#4c1c48');PIC.logo=bufc(b);}
  const o=Math.sin(FR*.04)*2;for(const[x,d]of[[cx-58,-1],[cx+46,1]]){}X_.drawImage(PIC.logo,cx-108,y+o);txtC('Nine Lives Edition',cx,y+38+o,'#ffffff','#4c1c48');}
 function boot(){CVS=document.getElementById('g');CVS.width=SW;CVS.height=SH;X_=CVS.getContext('2d');X_.imageSmoothingEnabled=false;loadOpt();
- addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(In.typing&&!e.key.startsWith('Arrow')&&In.typing(e.key)){e.preventDefault();return;}const k=KM[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)keyDown(k);}});addEventListener('keyup',e=>{const k=KM[e.key.toLowerCase()];if(k)keyUp(k);});addEventListener('blur',()=>{for(const k in In.h)In.h[k]=0;});
- touchInit();let last=performance.now(),acc=0;const loop=t=>{acc+=Math.min(100,t-last);last=t;if(acc>=16.2){render();let n=0;while(acc>=16.2&&n<3){tick();acc-=16.667;n++;}if(acc<-17)acc=0;}requestAnimationFrame(loop);};requestAnimationFrame(loop);title();}
+ addEventListener('keydown',e=>{if(e.target&&/INPUT|BUTTON/.test(e.target.tagName))return;if(e.ctrlKey||e.metaKey||e.altKey)return;if(In.typing&&!e.key.startsWith('Arrow')&&In.typing(e.key)){e.preventDefault();return;}const k=KM[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat)keyDown(k);}});addEventListener('keyup',e=>{const k=KM[e.key.toLowerCase()];if(k)keyUp(k);});addEventListener('blur',()=>{for(const k in In.h)In.h[k]=0;});
+ touchInit();cldInit();onlInit();let last=performance.now(),acc=0;const loop=t=>{acc+=Math.min(100,t-last);last=t;if(acc>=16.2){render();let n=0;while(acc>=16.2&&n<3){tick();acc-=16.667;n++;}if(acc<-17)acc=0;}requestAnimationFrame(loop);};requestAnimationFrame(loop);title();}
 
 // ===== mini.js
 // ---------- mini.js : petting, fishing, arcade ----------
@@ -4220,6 +4221,395 @@ diaryAdd(()=>{const L=lockTodo(),o=[];for(const k in LOCKK){const q=L.filter(n=>
 // ===== buoys: they know the way, and they have been alone for a long time
 Object.assign(SIGNS,{sg_b1:'(A buoy. It bobs.) ROUTE 10. West: the ISLE OF NAPS and WHISKER WATERS. East: UMBRA CITY. Down: fish.',sg_b2:'(A buoy.) South: THE SNOOZING SEA. Waves there snore. Champions only. Bring a pillow.',sg_b3:'(A buoy.) South: the ISLE OF NAPS. Please step onto the beach quietly. Somebody is always asleep.',sg_b4:'(A buoy.) West: WHISKER WATERS. Beware of the WHIRLPOOL. It is not angry. It is just very interested in you.',sg_b5:'(A buoy.) North: the WHISKERS. East: a quiet little beach. If the coast twitches, hold on to your duck.',sg_b6:'(A buoy with a gull on it.) North: more WHISKERS, and somebody with a candle. The gull has nothing to add.',sg_b7:'(A buoy.) East: WHIRLPOOL, then UMBRA CITY. Do not throw coins into the whirlpool. It throws them back.',sg_b8:'(A buoy.) North: UMBRA CITY. East: SUNRISE SOUND, past the WHIRLPOOL. You can tell it is east because it is pink.',sg_b9:'(A buoy.) North: the eastern WHISKERS, and the first sunrise of the day. Seats are limited to one rock.',sg_b10:'(A buoy.) SPLASHPAW BAY. Ducks give way to ships. Ships give way to cats. Cats give way to nobody.',sg_b11:'(A buoy. It is yawning.) South: THE SNOOZING SEA. You are now leaving NYANTO. Lights out.',sg_b12:'(A sleepy buoy.) West: SARDINE COVE. East: LULLABY TOWN. Here: a buoy, dreaming that it is a balloon.',sg_b13:'(A sleepy buoy.) North-east: LULLABY TOWN, past the WHIRLPOOL. South: KEVIN\'S ROCK. Yes, THAT Kevin.',sg_b14:'(A buoy in a tiny nightcap.) South: LULLABY TOWN and the DREAM CASTLE. Shhh.',sg_b15:'(A buoy with an eye patch.) Arr. SARDINE COVE be right here. Mind the pier. The pier minds ye.',sg_b16:'(A buoy.) West: KEVIN\'S ROCK. North: THE SNOOZING SEA. If you hear howling, it is only Kevin. He is happy.'});
 
+// ===== island.js
+// ---------- island.js : an island of your own. beaten trainers move in, your cats run around, and every town sells something for it ----------
+const IW=58,IH=48,IDOCK=[28,41];
+// what you can put down: kind:which|name|price|a few words.  h house, p big thing, t tree, s small thing, d small thing you can walk over, f fence, l flowers, g ground
+const ISL={},ISLT={};
+const HOUSE_={cot:[6,5],fach:[6,5],hob:[6,5],port:[6,5],neon:[6,6],egy:[6,5],vic:[6,6],basalt:[6,6],log:[6,5],mask:[6,7],jap:[6,6],pir:[6,6],dream:[6,6],light:[6,8],mill:[6,7],castle:[13,9],plant:[13,9],post:[7,10],spire:[7,9]};
+const ISLWAT=new Set(['p:boat','p:sailboat','p:pirate','p:wreck','p:icewreck','t:seastack','s:lotus','s:lily','s:reed','s:buoy','s:kelp','s:skerry']);
+const islShop=(town,s)=>{ISLT[town]=[];for(const l of s.trim().split('\n')){const[id,n,p,d]=l.split('|'),[t,k,c]=id.split(':'),key=t==='h'?t+':'+k+(c||''):t+':'+k;let w=1,h=1;if(t==='h')[w,h]=HOUSE_[k];if(t==='p'){w=PROPS[k].w;h=PROPS[k].h;}if(t==='t')w=h=2;ISL[key]={id:key,t,k,c,n,p:+p,w,h,d,town};ISLT[town].push(key);}};
+islShop('kit',`h:cot:#d87868|Little Cottage|3500|Smells of soup before anybody has made soup.
+t:oak|Oak Tree|250|Good for shade, and for getting stuck in.
+s:bush|Bush|80|There is a cat in it.
+p:bench|Bench|500|Seats two people or one cat.
+p:firepit|Campfire|600|For marshmallows and serious talks.
+s:mail|Mailbox|300|Eats letters.
+f:wood|Wooden Fence|60|Keeps nobody in.
+l:mix|Flowers|40|Please do not eat them. Cats.
+g:grass|Grass|0
+g:sand|Sand|0
+g:path|Path|0`);
+islShop('whi',`h:fach:#c87050|Baker House|6000|Crooked in all the right places.
+h:fach:#6c8cc0|Blue House|6000|The neighbours are jealous.
+p:fountain|Cat Fountain|5200|Throw in a coin. A cat gets it out again.
+p:market|Market Arch|2600|WELCOME, it says. In pastry.
+p:stallb|Bread Stall|2200|Everything is loaf-shaped.
+p:cafetab|Cafe Table|1400|Comes with one very small spoon.
+p:loafcat|The Great Loaf|9000|Bread or cat? Nobody has dared to ask.
+t:topiary|Cat-Shaped Bush|700|Cut by professionals. With tiny scissors.
+s:hydrant|Red Hydrant|350|The dog likes it.
+s:flowerpot|Flowerpot|180|Has not been pushed off anything yet.
+l:tul|Tulips|60|In rows, like in the brochure.
+f:white|White Fence|90|Picket. Perfect. Slightly licked.
+g:cobble|Cobblestones|2500`);
+islShop('nip',`h:hob:#88c878|Hill House|6500|Round door. Six breakfasts a day.
+h:mill:#c86848|Windmill|14000|It turns when somebody sneezes.
+p:well|Wishing Well|2400|Meow into it. It meows back.
+p:hive|Beehive|900|The bees are very polite.
+p:greenh|Greenhouse|7000|Grows catnip. ONLY catnip. Honest.
+p:waterwheel|Water Wheel|4200|Splish. Splosh. Splish.
+p:pumpkin|Prize Pumpkin|3200|First prize. There was no second pumpkin.
+p:scarecrow|Scarecrow|600|The birds invited him to dinner.
+p:bigtree|Grandpa Tree|25000|He is 400 years old and has seen everything.
+t:mush|Giant Mushroom|650|Do not lick.
+t:sunny|Sunny Oak|350|Always looks like Sunday morning.
+s:sunf|Sunflower|150|It is looking at you.
+s:hay|Hay Bale|200|Four people are asleep in it.
+s:stump|Tree Stump|120|Somebody left a sandwich.
+s:shroom|Toadstool|120|Tiny. Red. Judging you.
+g:lush|Deep Grass|1500
+g:field|Farm Soil|1200`);
+islShop('harb',`h:port:#58b0b8|Harbour House|6500|The floor only moves a little.
+h:light:#d84848|Lighthouse|16000|For cats who come home late.
+p:crane|Harbour Crane|8000|Lifts anything. Mostly fish.
+p:boat|Rowing Boat|1500|Goes in the water. Nobody rows.
+p:sailboat|Sailing Boat|4500|Goes in the water. Goes nowhere else.
+p:stallf|Fish Stall|2200|The most popular stall in cat history.
+p:parasol|Parasol|1100|Comes with its own shade.
+p:telescope|Telescope|2000|You can see somebody looking back.
+p:anchor|Old Anchor|900|So that the island stays here.
+t:palm|Palm Tree|400|Coconuts at your own risk.
+s:barrelf|Fish Barrel|250|No, you may not get in. Oh. You are in.
+s:crate|Crate|150|THIS WAY UP, it says, upside down.
+s:buoy|Buoy|300|Goes in the water. Boing.
+d:shell|Seashell|60|You can hear the sea. You can also just listen.
+d:starf|Starfish|60|Has five legs and no plans.
+f:rope|Rope Fence|80|Ahoy. Do not trip.
+g:plank|Wooden Deck|2000`);
+islShop('volt',`h:neon:#f07858|City Flat|8000|Second floor. No lift. The lift is a cat.
+p:neonlamp|Neon Lamp|900|Bzzzt.
+p:billb|Billboard|2500|YOUR CAT HERE.
+p:wheel|Ferris Wheel|22000|One turn, one ice cream, one kiss.
+p:sky1|Skyscraper|30000|It scrapes the sky. The sky does not mind.
+p:sky2|Glass Tower|26000|All the windows have a cat in them.
+p:hotair|Hot Air Balloon|9000|Tied down. For now.
+s:post|Street Post|150|Every cat has rubbed on it.
+f:rail|City Railing|90|For leaning on, dramatically.
+f:iron|Iron Fence|110|Very serious.
+g:pave|City Pavement|2500`);
+islShop('kats',`h:egy:#c85060|Mudbrick House|6500|Cool inside. Sand inside, too.
+h:egy:#2c9c9c|Turquoise House|7000|The colour costs extra. It is worth it.
+p:obelisk|Obelisk|3000|Points at the sun, in case you lose it.
+p:anubcat|Temple Cat|3500|It has not blinked since the year 4.
+p:sphinx|Sphinx|15000|Asks riddles. Accepts any answer.
+p:pyramid|Pyramid|28000|Inside is a very old cat. It is only asleep.
+p:tent|Desert Tent|3800|Seven carpets. One goat. No goat.
+p:stallr|Carpet Stall|2400|Special price. Only for you. And for everybody.
+p:stallv|Fruit Stall|2200|The oranges are watching.
+p:stallp|Pottery Stall|2300|Do NOT let the cats near it.
+s:vase|Painted Vase|250|It will be pushed over. It is only a matter of time.
+s:urn|Old Urn|250|Contains sand. And one sock.
+s:torch|Standing Torch|300|Whoosh.
+s:cactus|Cactus|180|Not a scratching post.
+t:acacia|Acacia|400|Flat on top. Ideal for a nap.
+g:mesa|Red Desert|2000`);
+islShop('oldp',`h:jap:#8c6858|Old Teahouse|7500|Shoes off. Paws off. Everything off the tatami.
+h:jap:#60905c|Garden House|7500|Built around one very good view.
+p:torii|Red Gate|3400|Walk through it and feel important.
+p:paperlamp|Paper Lamp|700|Glows like a small moon.
+p:shrineb|Tiny Shrine|6000|For all the cats who are not here any more.
+p:bell|Temple Bell|4500|BONNNNG.
+t:cherry|Cherry Tree|500|It is always the good week.
+t:rosy|Rose Plum|500|The pinkest one they had.
+t:willow|Willow|450|Hides one person who is reading.
+s:bamboo|Bamboo|150|Grows while you look away.
+s:lantern|Stone Lantern|350|A moth lives here.
+s:lotus|Lotus|200|Goes in the water.
+s:lily|Water Lily|120|Goes in the water. For frogs, legally.
+f:bamboo|Bamboo Fence|90|Creaks politely.
+g:petal|Petal Grass|2200
+g:stone|Stone Garden|2000`);
+islShop('holl',`h:vic:#5c5088|Crooked Manor|8500|The stairs count themselves.
+p:gaslamp|Gas Lamp|800|Lights up when nobody is looking.
+p:irongate|Iron Gate|3000|Squeaks in the key of D minor.
+p:mausoleum|Mausoleum|7000|It is a holiday home. For ghosts.
+p:catstat|Cat Statue|3500|It was facing the other way yesterday.
+t:dead|Bare Tree|300|Not dead. Just very tired.
+t:dark|Whispering Pine|400|Psst.
+s:grave1|Mossy Grave|350|HE WAS RIGHT ABOUT THE STAIRS.
+s:grave2|Old Grave|350|AUNT PETUNIA. SHE SAID SHE WAS ILL.
+s:pumpl|Jack-o-Lantern|280|Its smile is not legally binding.
+s:candle|Candles|200|Do not blow. They get offended.
+s:urn|Dusty Urn|200|Atchoo.
+f:hedge|Hedge|80|Too low to be a maze. Too high to be polite.
+g:moss|Moss|1800`);
+islShop('ember',`h:basalt:#b85840|Lava Cottage|8000|Never needs heating.
+p:anvil|Anvil|1200|Heavy. Do not put it on a table with a cat.
+p:bonearch|Bone Arch|4200|From something that was very big and very nice.
+p:skullrock|Skull Rock|12000|It is only a rock. It is only a rock.
+p:tikitorch|Tiki Torch|600|Aloha. Hot.
+p:menhir|Standing Stone|1500|Somebody carried it here. Nobody knows why.
+t:ember|Ember Tree|600|The leaves are only a little on fire.
+t:hoodoo|Rock Pillar|500|Balancing since forever.
+s:bone|Big Bone|180|The dog has been informed.
+s:rocke|Hot Rock|160|The best seat in winter.
+f:stone|Stone Wall|100|Low. Warm. Taken.
+g:coal|Black Rock|2000
+g:ash|Ash|1500`);
+islShop('frost',`h:log:#c86070|Log Cabin|7500|Hot chocolate is included.
+p:igloo|Igloo|4000|Warm inside. Nobody believes it.
+p:snowcat|Snow Cat|3200|Sssh. It is pretending to be snow.
+p:yarnball|Giant Yarn Ball|6000|Every cat stops here. Every. Cat.
+t:snow|Snowy Pine|400|The snow never falls off. We asked.
+t:icespire|Ice Spire|700|Do NOT lick.
+s:snowman|Snowman|250|Has a carrot, and opinions.
+s:icechunk|Block of Ice|180|There is a fish in it. The fish is fine.
+f:snow|Snowy Fence|90|Brrr.
+g:snow|Snow|2200
+g:ice|Ice|2200`);
+islShop('umbra',`h:mask:#6848a8|Moonlight House|9000|The curtains are part of the show.
+p:moonarch|Moon Arch|5000|It is always a little bit night under it.
+p:hero|Hero Statue|8000|The hero looks a lot like a cat in a cape.
+p:stally|Yarn Stall|2300|Dangerous territory.
+p:pillow|Giant Pillow|1500|As big as a car. Softer.
+t:night|Midnight Tree|600|For standing under, with a cape.
+t:glow|Glow Tree|900|The night-light of the forest.
+s:crystal|Crystal|350|Hums a song that you nearly know.
+s:bushn|Violet Bush|120|Dramatic, for a bush.
+f:gold|Golden Fence|300|Because you are worth it.
+g:night|Night Grass|2500`);
+islShop('sar',`h:pir:#a84838|Pirate Shack|7000|Arr. It has a parrot. The parrot is a cat.
+p:pirate|Pirate Ship|30000|Goes in the water. Needs a LOT of water.
+p:wreck|Shipwreck|12000|Goes in the water. Pre-sunk for your comfort.
+p:cannon|Cannon|1800|Fires confetti. Mostly.
+p:chest|Treasure Chest|2500|There is a cat in it. That IS the treasure.
+s:barrel|Barrel|150|It says NOT A CAT. It purrs.
+s:coral|Coral|250|Very pretty for something that is an animal.
+s:clam|Giant Clam|350|Snap.
+t:seastack|Sea Rock|600|Goes in the water. Has ears.
+g:reef|Sea Floor|2000`);
+islShop('lull',`h:dream:#78a8e0|Dream House|10000|You have been here before. Have you not?
+h:castle:#7c60d8|Dream Castle|60000|For when an island is not enough.
+p:bigbed|Enormous Bed|7000|Go on. Five minutes.
+t:cotton|Candy Tree|700|The cats have pink moustaches now.
+t:blueb|Blue Puff Tree|600|Hums when it sleeps.
+t:maple|Maple Tree|450|October, all year long.
+s:lantern|Dream Lantern|350|Keeps the bad ones away.
+g:cloud|Cloud|3000
+g:autumn|Autumn Leaves|1800`);
+const IGR='.asxclfpmokitnrwbdegh',IGN={a:'grass',s:'sand',x:'path',c:'cobble',l:'lush',f:'field',p:'plank',m:'mesa',o:'stone',k:'moss',i:'ice',t:'petal',n:'night',r:'reef',w:'water',b:'coal',d:'ash',e:'snow',g:'pave',h:'cloud',u:'autumn'},IGC=Object.fromEntries(Object.entries(IGN).map(([a,b])=>[b,a]));
+const isTree=id=>id[0]==='t';
+// ---- the land itself: a sleepy bean with a beach all around
+const islDef=(x,y)=>{const a=Math.atan2(y-22,x-29),q=Math.hypot((x-29)/23,(y-22)/16.4)+Math.sin(a*3+1)*.045+Math.sin(a*5+2.2)*.035+(rnd(x,y,71)-.5)*.02;return q<.82?'grass':q<1?'sand':'water';};
+const ISLBASE=(()=>{const o=[];for(let y=0;y<IH;y++)for(let x=0;x<IW;x++)o.push(x>=28&&x<=29&&y>=36&&y<=43?'plank':islDef(x,y));return o;})();
+const isDock=(x,y)=>x>=27&&x<=30&&y>=34;
+function islMake(id,D){const w=IW,h=IH,N=w*h,A=()=>new Uint8Array(N),M={id,isl:1,w,h,g:A(),bg:A(),hi:A(),o:A(),k:A(),v:A(),face:A(),ds:A(),falls:[],builds:[],props:[],nature:1,warps:{},signs:{},mark:{},furn:[],ents:[],in:false,out:false,name:D.n,mus:'home',own:id==='myisle',D};M.L=M;
+ for(let i=0;i<N;i++){const c=D.g&&D.g[i],n=c&&c!=='.'&&IGN[c]||ISLBASE[i];M.g[i]=g_[n];M.bg[i]=g_[n==='water'?'sand':n];}
+ // how far is the beach? deep water is darker
+ let Q=[];const dd=new Int16Array(N).fill(-1);for(let i=0;i<N;i++)if(M.g[i]!==g_.water){dd[i]=0;Q.push(i);}for(let q=0;q<Q.length;q++){const i=Q[q],x=i%w;for(const j of[x?i-1:-1,x<w-1?i+1:-1,i-w,i+w])if(j>=0&&j<N&&dd[j]<0){dd[j]=dd[i]+1;Q.push(j);}}for(let i=0;i<N;i++)M.ds[i]=Math.max(0,dd[i]);
+ for(const it of D.d)islPut(M,it);M.props.push({k:'sailboat',x:30,y:41});for(const[a,b]of[[30,41],[31,41],[32,41],[30,42],[31,42],[32,42]])M.o[b*w+a]=OB.prop;
+ M.onEnts=()=>islEnts(M);MAPS[id]=M;return M;}
+function islPut(M,[id,x,y]){const q=ISL[id];if(!q)return;const W=M.w,i=y*W+x,all=(o)=>{for(let b=0;b<q.h;b++)for(let a=0;a<q.w;a++)M.o[(y+b)*W+x+a]=o;};
+ if(q.t==='h'){all(OB.block);M.builds.push({x,y,w:q.w,h:q.h,st:q.k,roof:q.c,door:q.w>>1,key:id});}
+ else if(q.t==='p'){all(OB.prop);for(const[a,b]of PROPS[q.k].pass||[])M.o[(y+b)*W+x+a]=0;M.props.push({k:q.k,x,y});}
+ else if(q.t==='t'){all(OB.treeB);M.o[i]=OB.tree;M.k[i]=TR_[q.k];M.v[i]=(x*7+y)%3;}
+ else if(q.t==='f'){M.o[i]=OB.fence;M.k[i]=FENCES.indexOf(q.k);}
+ else if(q.t==='l'){if(q.k==='mix')M.o[i]=OB.flower;else{M.o[i]=OB.deco;M.k[i]=SM_[(x+y)&1?'tulip':'lav'];M.v[i]=(x*3+y)%3;}}
+ else{M.o[i]=q.t==='d'?OB.deco:OB.small;M.k[i]=SM_[q.k];M.v[i]=(x*3+y)%3;}}
+const islAt=(D,X,Y)=>{for(let i=D.d.length-1;i>=0;i--){const[id,x,y]=D.d[i],q=ISL[id];if(q&&X>=x&&X<x+q.w&&Y>=y&&Y<y+q.h)return i;}return-1;};
+const islFits=(M,id,x,y)=>{const q=ISL[id],wat=ISLWAT.has(id);for(let b=0;b<q.h;b++)for(let a=0;a<q.w;a++){const X=x+a,Y=y+b;if(X<1||Y<1||X>=M.w-1||Y>=M.h-1||isDock(X,Y)||X>=30&&X<=32&&Y>=41&&Y<=42)return false;if((M.g[Y*M.w+X]===g_.water)!==wat||islAt(M.D,X,Y)>=0)return false;}return true;};
+// the picture of a thing, for the shop and the cupboard
+function islPic(id){const q=ISL[id];return TC('ip'+id,()=>q.t==='h'?archi({x:0,y:0,w:q.w,h:q.h,st:q.k,roof:q.c,door:q.w>>1}).b:q.t==='p'?propB(q.k):q.t==='t'?treeB(TR_[q.k],0):q.t==='f'?fenceB(FENCES.indexOf(q.k),10):q.t==='l'?(q.k==='mix'?flowerTile(1,0):smallB(SM_.tulip,0)):q.t==='g'?groundTile(q.k,255,null,1,0):smallB(SM_[q.k],0));}
+function islShow(id,x,y,w,h){const c=islPic(id),s=Math.min(1,w/c.width,h/c.height);X_.drawImage(c,x-c.width*s/2,y-c.height*s/2,c.width*s,c.height*s);}
+const islOff=(id)=>{const q=ISL[id];if(q.t==='h')return[0,(STY[q.k].up||0)];if(q.t==='p')return[PROPS[q.k].m,PROPS[q.k].up];if(q.t==='t')return[2,q.k==='bigpine'?28:16];return[0,Math.max(0,islPic(id).height-16)];};
+// ---- the ISLAND CORNER of every Paw Mart
+async function islBuy(town){const L=ISLT[town]||ISLT.kit,W='CLERK';let k=0;while(1){const own=id=>ISL[id].t==='g'?(G.isl.pt.includes(ISL[id].k)?1:0):(G.isl.own[id]||0)+G.isl.d.filter(d=>d[0]===id).length;
+  k=await pick(L.map(id=>({t:ISL[id].n,r:ISL[id].t==='g'&&own(id)?'yours':'$'+ISL[id].p})),{x:92,y:4,w:146,vis:7,i:Math.max(0,k),sty:'shop',under(j){const q=ISL[L[j]];win(4,4,84,22,'shop');txtR('$'+G.money,81,11);win(4,30,84,82,'shop');islShow(L[j],46,64,76,60);txtC(q.t==='g'?(own(L[j])?'Yours!':'Ground'):'Own '+own(L[j]),46,99,'#a07850',null);win(2,116,236,42);wtxt((q.d||'A new kind of ground. You buy it once, and then you can paint with it as much as you like.')+(q.t==='h'?' Two people can live in it.':q.w>1?' ('+q.w+'x'+q.h+' tiles.)':''),12,123,214,'#404048','#d8d8d0',14,2);}});
+  if(k<0)return;const id=L[k],q=ISL[id];if(q.t==='g'){if(own(id)){sfx('no');continue;}if(G.money<q.p){sfx('no');await say(W+'|That is not enough money, dear. The ground is not going anywhere.');continue;}if(await yes(W+'|'+q.n+' for $'+q.p+'? You can paint with it forever.')){G.money-=q.p;G.isl.pt.push(q.k);sfx('buy');}continue;}
+  const mx=Math.min(q.t==='h'||q.w>2?5:50,Math.floor(G.money/Math.max(1,q.p)));if(mx<1){sfx('no');await say(W+'|Your wallet is purring very quietly. That is not enough money.');continue;}const n=await askNum(q.n+'? How many?',mx,q.p);if(!n)continue;G.money-=n*q.p;G.isl.own[id]=(G.isl.own[id]||0)+n;sfx('buy');await say(W+'|'+['Wonderful! The boat brings it to your island. The boat is stronger than it looks.','Sold! We will throw it onto your island from here. We have a good arm.','A classic! It will be there before you are.'][FR%3]);save();}}
+// ---- decorating
+const islDirty=(M,x,y,w=1,h=1)=>{const n=CHK/16;for(let b=Math.floor((y-3)/n);b<=(y+h+3)/n;b++)for(let a=Math.floor((x-2)/n);a<=(x+w+2)/n;a++)LAND.delete(lkey(M,a,b));};
+const islFlush=id=>{for(const k of[...LAND.keys()])if(String(k).startsWith(id))LAND.delete(k);SCN.k='';};
+async function islDecor(){let M=M_;const D=G.isl,sv=[G.x,G.y,G.dir],hid=PL.hide;let held=null,from=null,paint=null;ENTS=[];PL.hide=1;PL.fol=null;if(G.y>34)G.y=30;
+ const re=()=>{M=M_=islMake('myisle',D);SCN.k='';},mv=(x,y)=>{const a=clamp(x,1,M.w-2),b=clamp(y,1,M.h-2);if(a!==G.x||b!==G.y){G.x=a;G.y=b;sfx('sel');}},dab=()=>{const i=G.y*M.w+G.x,c=IGC[paint];if(isDock(G.x,G.y)||ISLBASE[i]==='water'||D.g&&D.g[i]===c||islAt(D,G.x,G.y)>=0&&paint==='water')return;const s=(D.g||'.'.repeat(IW*IH));D.g=s.slice(0,i)+(paint===ISLBASE[i]?'.':c)+s.slice(i+1);M.g[i]=g_[paint];M.bg[i]=g_[paint==='water'?'sand':paint];islDirty(M,G.x,G.y);SCN.k='';if(FR%3===0)sfx('plant');};
+ while(1){const r=await push({tap(X,Y){if(Y>136)return 1;const a=Math.floor((X+CAMX)/16),b=Math.floor((Y+CAMY)/16);if(a===G.x&&b===G.y)return tapA();mv(a,b);return 1;},update(){if(nav('l'))mv(G.x-1,G.y);if(nav('r'))mv(G.x+1,G.y);if(nav('u'))mv(G.x,G.y-1);if(nav('d'))mv(G.x,G.y+1);if(paint){if(In.h.A||hit('A'))dab();}else if(hit('A'))this.done('A');if(hit('B'))this.done('B');if(hit('S'))this.done('S');},
+   draw(){const X=G.x*16-CAMX,Y=G.y*16-CAMY,q=held&&ISL[held],ok=q&&islFits(M,held,G.x,G.y);if(q){const c=islPic(held),[a,b]=islOff(held);X_.globalAlpha=ok?.88:.42;X_.drawImage(c,X-a,Y-b);X_.globalAlpha=1;}if(paint)X_.drawImage(islPic('g:'+paint)||islPic('g:grass'),X,Y);const j=!q&&!paint?islAt(D,G.x,G.y):-1,o=j>=0?D.d[j]:null,u=o?ISL[o[0]]:q||{w:1,h:1},x=o?o[1]*16-CAMX:X,y=o?o[2]*16-CAMY:Y;X_.strokeStyle=q&&!ok?'#f04050':o?'#fff080':'#ffffff';X_.lineWidth=1;X_.strokeRect(x+.5,y+.5,u.w*16-1,u.h*16-1);X_.strokeStyle='rgba(30,20,50,.5)';X_.strokeRect(x-.5,y-.5,u.w*16+1,u.h*16+1);
+    win(2,138,236,20,'shop');txt(q?'Z: place   X: put away':paint?'Hold Z: paint   X: stop':'Z: pick up / add   C: styles   X: done',10,144,'#a05828',null);txtR(o&&!q?u.n:q?(D.own[held]||0)+' more':'',232,144,'#c09060',null);}});
+  if(r==='A'){if(held){if(D.d.length>=320){await say('The island is full! It creaks a little. Take something away first.');continue;}if(islFits(M,held,G.x,G.y)){D.d.push([held,G.x,G.y]);sfx('plant');from=null;if(D.own[held]>0&&['f','l','t','s','d'].includes(ISL[held].t))D.own[held]--;else held=null;re();}else sfx('no');}
+   else{const j=islAt(D,G.x,G.y);if(j>=0){const it=D.d.splice(j,1)[0];held=it[0];from=it;G.x=it[1];G.y=it[2];sfx('ok');re();}else{held=await islCup(D);if(held)D.own[held]--;}}}
+  if(r==='B'){if(held){D.own[held]=(D.own[held]||0)+1;held=null;sfx('no');}else if(paint)paint=null;else break;}
+  if(r==='S'&&!held){const L=['Paint the ground','Rename the island','Put everything away','Back'],j=await pick(L);if(j===0){const P=['grass','sand','path','water',...D.pt.filter(p=>!['grass','sand','path'].includes(p))],k=await pick(P.map(p=>({t:p==='water'?'Pond':ISL['g:'+p]?ISL['g:'+p].n:p})),{vis:8});if(k>=0)paint=P[k];}
+   if(j===1){D.n=(await nameEntry('Name of your island?',D.n,10))||D.n;re();}if(j===2&&await yes('Really put EVERYTHING back into the cupboard?')){for(const[id]of D.d)D.own[id]=(D.own[id]||0)+1;D.d=[];sfx('hop');re();}}}
+ [G.x,G.y,G.dir]=sv;if(solid(G.x,G.y))[G.x,G.y]=IDOCK;PL.hide=hid;loadEnts();save();if(typeof onlIsle==='function')onlIsle();}
+if(!ISL['g:water'])ISL['g:water']={id:'g:water',t:'g',k:'water',n:'Pond',p:0,w:1,h:1};
+// the cupboard: sorted, because somebody has to be
+async function islCup(D){const all=Object.keys(D.own).filter(k=>D.own[k]>0&&ISL[k]);if(!all.length){await say('The cupboard is empty! Every PAW MART has an ISLAND CORNER, and every town sells something else.');return null;}
+ const C=[['Houses','h'],['Big things','p'],['Trees','t'],['Small things','sd'],['Fences and flowers','fl']].filter(c=>all.some(k=>c[1].includes(ISL[k].t)));let L=all;if(all.length>9&&C.length>1){const c=await pick(C.map(c=>({t:c[0],r:all.filter(k=>c[1].includes(ISL[k].t)).length+''})),{sty:'shop'});if(c<0)return null;L=all.filter(k=>C[c][1].includes(ISL[k].t));}
+ const j=await pick(L.map(k=>({t:ISL[k].n,r:'x'+D.own[k]})),{x:100,y:4,w:138,vis:8,sty:'shop',under(j){win(4,4,92,92,'shop');islShow(L[j],50,50,82,80);}});return j<0?null:L[j];}
+// ---- who lives here
+const isRes=k=>!!(G.isl&&G.isl.r.some(r=>r.k===k)),resMax=()=>Math.min(24,4+2*G.isl.d.filter(d=>d[0][0]==='h').length);
+const YESSES=['An island?! With SAND? I will get my toothbrush!','Is there a bed? ...Is there HALF a bed? I am in.','I just lost to you, my socks are wet, and my cat likes you better. Yes. YES. Take me away.','I have always wanted to live somewhere without corners.','Do I have to be nice to everybody? ...Fine. FINE. But only on weekdays.','My mother said this day would come. I am packed. I have been packed for years.'];
+async function askRes(k,name,cls,look,post){if(!G.isl||isRes(k))return;const i=await ask('Ask '+name+' to move to '+G.isl.n+'?',['Come live on my island!','Not now']);if(i===0)await recruit(k,name,cls,look,post);}
+async function recruit(k,name,cls,look,post){if(G.isl.r.length>=resMax()){await said(name,G.isl.r.length>=24?'I would love to! But your island is so full that people are standing in the sea.':'I would love to! But where would I sleep? You have '+G.isl.r.length+' people there and not enough beds!');if(G.isl.r.length<24)await say('(Put another HOUSE on your island. Every house has room for two.)');return false;}
+ G.isl.r.push({k,n:name,c:cls||'',l:look,p:typeof post==='string'?post:''});sfx('level');await said(name,YESSES[(name.length+G.isl.r.length)%YESSES.length]);await say('('+name+' is moving to '+G.isl.n+'!)');if(/^L\d|^el|^cel/.test(k))await say('('+name+' will still be at work here. The boat goes back and forth. The boat is very tired.)');save();return true;}
+const RSAY=['I counted all the cats this morning. Then they moved. I started again. It is a good life.','There is sand in my shoes, my bed and my soup. I have never been happier.','Somebody rearranged the trees while I was asleep. ...Was that YOU?','I tried to train here. My cat lay down. I lay down too. That was Tuesday.','The fish here jump out of the water to say hello. The cats say hello back. It gets messy.','I have named every wave. That one is called KAREN. She keeps coming back.','You can see the stars so well here! And also one light that turns out to be a cat on a roof.','We had a town meeting. The cats voted for more fish. There were no other votes.','I wrote a song about this island. It only has one word. The word is "meow".','I beat everybody here at cards. I play against the cats. They cheat and I still win.','My old boss called. I held the phone into the sea.','If you listen closely, you can hear absolutely nothing. It is WONDERFUL.','I was going to steal something. But everyone is so nice. So I baked something. Do you want some?','This island has more cats than people. That is the correct number.','A cat has been sitting on my hat since Monday. It is the cat\'s hat now.','I dreamed that I won against you. Then I woke up and there was a cat on my face.'];
+const LSAY={L0:'I baked the whole island a loaf. Then I fell asleep on it. It is now a bed.',L1:'Everything grows so well here! I planted one seed. ONE. Please help me. It is in my house.',L2:'ARR! An island that does not leak! I do not trust it! I sleep in a bucket, to be safe!',L3:'I set up my speakers on the beach! The crabs are dancing! They are ALWAYS dancing! It is how they walk!',L4:'It is so sunny here, darling. I have bought a parasol for my parasol.',L5:'I cooked a five-star dinner over the campfire! The cats gave it four stars! I CRIED FOR AN HOUR!',L6:'I knitted a jumper for the lighthouse, dear. Every island has one, somewhere. If not, buy one.',L7:'I came here for one evening. The moon was too good. I have cancelled everything.',cel:'I do not LIVE here. I GUARD it. There is a difference. The difference is that I also water the plants.',jin:'(He is sweeping the beach. All of the beach. He is nearly done.) ...Good evening. Mind the wet sand.'};
+const GIFTS=[['b_straw',3],['b_blue',3],['yarn',4],['milk',3],['wmilk',2],['tea',2],['silk',2],['b_star',1],['cream',1],['cookie',1]];
+async function resTalk(e){const r=e.res,own=M_.own;const day=new Date().toDateString();if(own&&e.gift&&!e.gifted){e.gifted=1;e.em=null;(G.isl.gd=G.isl.gd||{day,l:[]}).l.push(r.k);await said(r.n,['I found this! It was looking at me. Now it can look at YOU.','Rent day! I do not have any money. Will this do?','For you! Because you gave me an island. This is nearly the same.'][FR%3]);await getItem(...GIFTS[Math.random()*GIFTS.length|0]);save();return;}
+ const line=()=>LSAY[r.k]&&FR%2?LSAY[r.k]:r.p&&FR%3===0?r.p:RSAY[(FR>>2)%RSAY.length];await said(r.n,line());if(!own)return;const L=['Chat','Battle for fun','Say goodbye','Bye'],i=await ask(r.n+' looks happy here.',L);
+ if(i===0)await said(r.n,line());if(i===1){const T=resTeam(r);if(!T){await said(r.n,'My cats are asleep. All of them. On me.');return;}await said(r.n,'YES! No money, no tears, and whoever loses makes the tea!');healAll();const w=await battle({trn:{name:r.n,cls:r.c,look:r.l,team:T,lose:['The tea is on me!'],money:0},bg:'sand',mus:'gym'});healAll();areaMus();await fade(0,14);await said(r.n,w==='lose'?'I WON! I mean. Good game. I WON! Two sugars, please.':'So close! So CLOSE! One day! ...Milk in your tea?');}
+ if(i===2&&await yes('Should '+r.n+' really move out?')){G.isl.r=G.isl.r.filter(q=>q!==r);gone(e);await say('('+r.n+' hugged every single cat, and took the boat. You can ask them again any time.)');save();}}
+function resTeam(r){let t=null;for(const m in NPCS){const e=NPCS[m].find(q=>q.id===r.k);if(e&&e.tr){t=typeof e.tr.team==='function'?e.tr.team():e.tr.team;break;}}if(!t)t={L0:'Loaflord,Baguettabby',L1:'Nirvanip,Nipbloom,Mosskit',L2:'Shinobyss,Dribblet',L3:'Voltabby,Raijinx',L4:'Reapurr,Mystabby',L5:'Infernomane,Cindkit',L6:'Glaciclaw,Snowmitt',L7:'Nyxclaw,Fenpurr',cel:'Nyxclaw,Aerolynx,Amethyx',jin:'Nyxclaw,Shinobyss,Reapurr'}[r.k];if(!t)return null;
+ const top=Math.max(...G.party.map(m=>m.lv)),N=typeof t==='string'?t.split(',').map(q=>q.trim().split(':')[0]):t.map(m=>m.n);const o=N.filter(n=>typeof n==='number'||DEX.some(d=>d&&d.name===n)).slice(0,4).map((n,i)=>mk(n,Math.max(3,top-3+(i%2)),{iv:10,sh:0}));return o.length?o:null;}
+const islSpot=(M,near,rad=5)=>{for(let k=0;k<200;k++){const x=near?near[0]+(Math.random()*(2*rad+1)|0)-rad:2+Math.random()*(M.w-4)|0,y=near?near[1]+(Math.random()*(2*rad+1)|0)-rad:2+Math.random()*(M.h-4)|0;if(!inB(M,x,y)||isDock(x,y)&&!near||solid(x,y)||entAt(x,y)||x===G.x&&y===G.y||M.g[y*M.w+x]===g_.water)continue;return[x,y];}return null;};
+// your cats: everybody who is not in your backpack right now is out here, unless you said no
+const islCats=()=>G.box.filter(m=>!G.isl.no.includes(m.id));
+function islEnts(M){const D=M.D,add=(o)=>{const s=islSpot(M,o.near,o.rad);if(!s)return null;const e={ox:0,oy:0,fr:0,dir:'dlr'[Math.random()*3|0],w:Math.random()*200|0,...o,x:s[0],y:s[1],hx:s[0],hy:s[1]};ENTS.push(e);return e;};
+ const day=new Date().toDateString();if(M.own&&(!D.gd||D.gd.day!==day))D.gd={day,l:[]};const giv=M.own?Math.max(0,Math.min(3,D.r.length)-D.gd.l.length):0,L=D.r.filter(r=>!M.own||!D.gd.l.includes(r.k)).map(r=>[Math.sin(r.k.length*7+new Date().getDate()*3+r.n.charCodeAt(0)),r]).sort((a,b)=>a[0]-b[0]).slice(0,giv).map(q=>q[1]);
+ const H=D.d.filter(d=>d[0][0]==='h');D.r.forEach((r,i)=>{const h=H[(i>>1)%Math.max(1,H.length)],q=h&&ISL[h[0]],e=add({id:'rs_'+r.k,res:r,name:r.n,look:r.l,mv:6,near:h?[h[1]+(q.w>>1),h[2]+q.h+1]:null,rad:4,t:resTalk});if(e&&L.includes(r)){e.gift=1;e.em={t:'!',k:1e9};}});
+ const cats=M.own?islCats().slice().sort(()=>Math.random()-.5).slice(0,36):D.c||[];for(const m of cats)add({cat:m.n,sh:m.sh,icat:m,mv:60,t:catTalk});}
+async function catTalk(e){const m=e.icat;faceTo(e,G.x,G.y);cry(m.n);e.nap=0;const nm=nameOf(m),own=M_.own;if(!own){const i=await ask(nm+' sniffs your hand. You smell of friend.',['Pet','Walk on']);if(i===0){e.em={t:'♥',k:90};sfx('purr');await say(['Purrrrrrrrr.',nm+' falls over on purpose. This is the highest honour.','You are now covered in hair. It is a present.'][FR%3]);}return;}
+ const i=await ask(nm+' '+['has sand on its nose.','is the mayor of this beach.','is very busy lying down.','brought you a leaf.','has been chasing its own shadow. The shadow is winning.'][FR%5],['Pet','Take along','Stay at the cafe','Nothing']);if(i===0){await petGame(m);e.em={t:'♥',k:120};}
+ if(i===1){if(G.party.length>=6){await say('You already have six cats with you! ('+nm+' tries to climb into your hood anyway.)');return;}G.box=G.box.filter(q=>q!==m);G.party.push(m);gone(e);sfx('ok');await say(nm+' jumps on your shoulder!');save();}
+ if(i===2){G.isl.no.push(m.id);gone(e);await say(nm+' takes the boat to the CAT ROOM. (You can send it back here from there.)');save();}}
+// little cat lives, whenever you are looking
+function islTick(){if(FR%9)return;const C=ENTS.filter(e=>e.icat);if(!C.length)return;const e=C[Math.random()*C.length|0];if(Math.abs(e.x-G.x)>9||Math.abs(e.y-G.y)>7||e.em||e.go)return;const near=C.find(q=>q!==e&&Math.abs(q.x-e.x)+Math.abs(q.y-e.y)===1),r=Math.random();
+ if(e.nap){if(r<.3)e.em={t:'z',k:60};if(--e.nap<=0)e.w=10;return;}if(near&&r<.22){faceTo(e,near.x,near.y);faceTo(near,e.x,e.y);e.em={t:'♥',k:60};near.w=e.w=80;}else if(r<.05){e.nap=14;e.w=1100;}else if(r<.11){e.zoom=9;e.em={t:'!',k:24};e.w=1;}else if(Math.abs(e.x-G.x)+Math.abs(e.y-G.y)<=2&&r<.5){faceTo(e,G.x,G.y);e.em={t:'♥',k:50};e.w=90;}}
+// ---- using things
+async function islUse(x,y){const M=M_,D=M.D;if(x>=30&&x<=32&&y>=41&&y<=42){if(await yes('The boat bobs up and down. Go back?'))await islHome();return true;}const j=islAt(D,x,y);if(j<0)return false;const[id,X,Y]=D.d[j],q=ISL[id];
+ if(q.t==='h'){const h=D.d.filter(d=>d[0][0]==='h').indexOf(D.d[j]),R=D.r.filter((r,i)=>(i>>1)===h);sfx('door');await say(R.length?'You knock. Nobody answers. '+R.map(r=>r.n).join(' and ')+(R.length>1?' are':' is')+' outside, of course. Look at the weather!':'"FREE ROOM. SUNNY. SMELLS OF TUNA. ASK THE CAT."');return true;}
+ if(q.t==='p'){if(q.k==='telescope')await vista('isle');else if(q.k==='chest')await say('There is a cat in the treasure chest. It looks at you as if YOU were the strange one.');else if(q.k==='igloo')await say('It is warm inside! Eleven cats are the reason.');else await useProp({k:q.k,x:X,y:Y});return true;}
+ if(q.t==='t'){if(FR%3===0)await say(['You shake the tree. A cat falls out. It gives you a LOOK.','Good tree. Best tree.','A leaf lands on your head. You are a forest now.'][(FR>>3)%3]);return true;}
+ if(q.t==='s'){const t=SMSAY[q.k]||SMSAY[q.k.replace(/[a-z]$/,'')];if(t)await say(t);}return true;}
+// ---- there and back again
+async function islGo(){if(G.map!=='world')return;sfx('hop');await say('You blow the BOAT WHISTLE. It goes "meeeeow". Somewhere, a boat sighs.');await fade(1,16);G.ride=null;setMap('myisle',...IDOCK,'u');sfx('splash');await wait(20);await fade(0,20);await islArrive();}
+async function islHome(){const w=M_.own?null:1;await fade(1,14);const[x,y]=G.out||doorOut('home1');setMap('world',x,y,'d');sfx('splash');await fade(0,16);if(w&&typeof onlLeft==='function')onlLeft();}
+async function islArrive(){bann={t:M_.name,k:150};const C=ENTS.filter(e=>e.icat).sort((a,b)=>Math.hypot(a.x-G.x,a.y-G.y)-Math.hypot(b.x-G.x,b.y-G.y)).slice(0,4);for(const e of C)e.em={t:'♥',k:90};if(!M_.own)return;
+ if(!F('isl1')){setF('isl1');await say('(So this is your island. Grass. Sand. One dock. A LOT of nothing.)','(Open the MENU and choose DECORATE. MR. PAWPERS has left a few things in the cupboard.)','(And when you have beaten somebody in a battle, talk to them again. They might like it here.)');}
+ if(F('champ')&&!isRes('cel')&&!F('isl_cel')){setF('isl_cel');const s=[28,37],e=spawn({x:s[0],y:s[1],look:'celaena',name:CEL,dir:'d'});await fade(0,1);music('rival');await emote(e);await said(CEL,'...','I was just passing by. In a boat. For three days.','It is a nice island. Badly defended. Anybody could walk in. I walked in.','You need somebody to keep an eye on it. Somebody with knives. Purely professional.');const i=await ask(CEL+'|So. Is there a room with a view?',['It has always been yours','Not yet']);if(i===0){await said(CEL,'...Do not make it strange.','(She has already unpacked. There are eleven books and one very small cactus.)');G.isl.r.push({k:'cel',n:CEL,c:'RIVAL',l:'celaena',p:''});}else await said(CEL,'Fine. I will ask again when it rains. F-for the plants.');gone(e);loadEnts();areaMus();save();}
+ else if(F('isles')&&!isRes('jin')&&!F('isl_jin')){setF('isl_jin');const e=spawn({x:29,y:37,look:'jin3',name:'SUNG JIN-MEW',dir:'d'});await emote(e);await said('SUNG JIN-MEW','You have a dungeon on this island? ...No? Not even a small one?','(He looks at the sea for a very long time.)','No monsters. No gates. No alarms at four in the morning.','...I will take the shift that sweeps the beach.');G.isl.r.push({k:'jin',n:'SUNG JIN-MEW',c:'HUNTER',l:'jin3',p:''});sfx('level');gone(e);loadEnts();save();}}
+// ---- the lawyer. one day, after your first badge, he is simply there
+ITEMS.whist={n:'Boat Whistle',p:0,t:'key',d:'Blow it outdoors, and a boat takes you to your own island.'};
+TOOLI.whist=b=>{b.box(2,6,9,6,'#e8b838','#805018');b.rect(3,7,7,1,'#fff0a0');b.box(10,7,4,3,'#d09828','#805018');b.rect(5,9,3,2,'#503010');b.rect(4,3,1,3,'#e84f86').rect(5,2,3,1,'#e84f86').rect(8,3,1,2,'#e84f86');};
+const newIsle=()=>({n:'PAW ISLE',d:[['t:oak',18,14],['t:oak',38,16],['t:oak',24,10],['p:firepit',28,27],['p:bench',30,26]],g:'',r:[],no:[],own:{'h:cot#d87868':2,'t:oak':6,'s:bush':6,'f:wood':16,'l:mix':12,'s:mail':1,'p:bench':1},pt:['grass','sand','path'],v:{}});
+const islBeat=(map,x,y)=>map==='world'&&!G.isl&&G.badges&&!G.ride&&G.party.length&&F('starter')&&!F('isl_skip')&&(ZONES[zoneAt(x,y)]||{}).t==='town'&&pawSpot()?pawpers:null;
+const pawSpot=()=>[[2,0],[-2,0],[0,2],[1,1],[-1,1],[0,-2]].find(([a,b])=>{const x=G.x+a,y=G.y+b,X=G.x+Math.sign(a),Y=G.y+(a?0:Math.sign(b));return !solid(x,y)&&!entAt(x,y)&&!M_.warps[x+','+y]&&(!solid(X,Y)&&!entAt(X,Y)||Math.abs(a)+Math.abs(b)<2);});
+async function pawpers(){const s=pawSpot();if(!s)return;const W='MR. PAWPERS',e=spawn({x:G.x+s[0],y:G.y+s[1],look:'office',name:W});sfx('hop');faceTo(e,G.x,G.y);G.dir=OPP[e.dir];await emote(e);
+ await said(W,'AHA! {me}! THE {me}? With the badge, and the shoes, and the cat hair on EVERYTHING?','I am MR. PAWPERS, of PAWPERS, PAWPERS & NAP. I am a lawyer. Do not run. It is GOOD news! That happens about once a year.','Your great-great-uncle, old CAPTAIN BARNABY WHISKERTON, has... *sniff* ...retired. To a smaller island. With a better sofa.','So he leaves you his OLD island! It has grass! It has sand! It has one (1) dock! It has no people at all, because he could not stand people!');
+ await said(W,'There is only one condition. It says here: "Fill it with fools, cats and lanterns. It was much too quiet."','Every PAW MART now has an ISLAND CORNER. Every town sells something different. I have already put two cottages in the cupboard.','And people who have just lost a battle ALWAYS want a change of scenery. Beat a TRAINER or a GYM LEADER, then talk to them again!');
+ await getItem('whist',1);G.isl=newIsle();G.isl.n=(await nameEntry('Name of your island?','PAW ISLE',10))||'PAW ISLE';await said(W,G.isl.n+'! Beautiful. Sign here. And here. And here, that one is just for my collection.','Blow the whistle whenever you are outdoors. The boat is always listening. Good day!');gone(e);sfx('hop');save();const i=await ask('Visit '+G.isl.n+' right away?',["Let's go!",'Later']);if(i===0)await islGo();}
+diaryAdd(()=>!G.isl?[]:[{t:'An Island of Your Own',w:G.isl.n,d:G.isl.r.length>=12,x:'People: '+G.isl.r.length+' of '+resMax()+' beds. Things: '+G.isl.d.length+'. '+(G.isl.r.length<12?'Beat a trainer or a gym leader, talk to them again, and ask them to move in. Every house has two beds.':'It is not quiet any more. Uncle Barnaby would be furious. And very proud.')}]);
+for(let i=1;i<9;i++){const e=NPCS['gym'+i].find(q=>q.id==='L'+(i-1));hook_('gym'+i,e.name,async()=>{if(!bdg(i-1)||!G.isl||isRes(e.id))return 0;const q=await ask(e.name+'|Oh, it is YOU! The one who beat me! What can I do for you?',['Chat','Come live on my island!']);if(q!==1)return q<0?1:0;await recruit(e.id,e.name,'LEADER',e.look,'');return 1;});}
+// what a visitor gets to see
+const islSnap=()=>({n:G.isl.n,o:G.name,d:G.isl.d,g:G.isl.g,r:G.isl.r,c:islCats().slice(0,36).map(m=>({n:m.n,sh:m.sh?1:0,nick:m.nick||''}))});
+
+// ===== cloud.js
+// ---------- cloud.js : a short login, so that one adventure can live on a phone and on a computer ----------
+// The key below is not a secret, it only says which Firebase project belongs to this game. Who may read and write what is decided by firebase/database.rules.json
+const FB={key:'AIzaSyDSzFv6Zqss0nGoH6jALhkOfr3oDjlMJKE',db:'https://pawket-cats-85ef72-default-rtdb.europe-west1.firebasedatabase.app',auth:'https://identitytoolkit.googleapis.com/v1/accounts:',tok:'https://securetoken.googleapis.com/v1/token',...(typeof window!=='undefined'&&window.__fb||{})};
+const CLK=SVK+'c',BAK=SVK+'b';let CLD=null,CTK=null,cBusy=0,cPend=null,cTimer=0,cLast=0,cGlow=0,SAVELOCK=0;
+const NOW={'.sv':'timestamp'},cKeep=()=>{try{CLD?localStorage.setItem(CLK,JSON.stringify(CLD)):localStorage.removeItem(CLK);}catch(e){}},cLoc=()=>{try{return localStorage.getItem(SVK);}catch(e){return null;}},playing=()=>stack[0]===over;
+try{CLD=window.__nodraw?null:JSON.parse(localStorage.getItem(CLK)||'null');}catch(e){}
+// one request. errors tell us why: net (no internet), out (login is no longer good), no (not allowed)
+async function cReq(url,o={},ms=9000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);let r,j;try{r=await fetch(url,{...o,signal:c.signal});j=r.status===204?null:await r.json();}catch(e){throw{net:1};}finally{clearTimeout(t);}
+ if(!r.ok){const m=(j&&j.error&&(j.error.message||j.error))||'';throw{msg:String(m),no:r.status===401||r.status===403,old:/expired|revoked|parse/i.test(m),busy:r.status>=500};}return j;}
+const cPost=(u,b)=>cReq(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+async function cTok(){if(CTK&&CTK.x>Date.now())return CTK.t;const r=await cReq(FB.tok+'?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(CLD.rt)}).catch(e=>{if(e.msg){CLD.out=1;cKeep();throw{out:1};}throw e;});CLD.rt=r.refresh_token;cKeep();CTK={t:r.id_token,x:Date.now()+(+r.expires_in-300)*1000};return CTK.t;}
+// the database: db('save/abc'), db('save/abc','PUT',{...}), db('save/abc','DELETE')
+async function db(path,method='GET',body,o={}){for(let k=0;;k++){const t=await cTok();try{return await cReq(FB.db+'/'+path+'.json?auth='+t+(method==='GET'?'':'&print=silent'),{method,...(body===undefined?{}:{body:JSON.stringify(body)}),...o});}catch(e){if(e.old&&!k){CTK=null;continue;}throw e;}}}
+// ---- keeping the two in step. every copy has a number, and the database only takes the one that comes next. so nothing is ever overwritten by accident
+async function cPut(o){const n=CLD.n,d=cLoc(),w=Math.random().toString(36).slice(2,12);if(!d)return;CLD.ws=(CLD.ws||[]).slice(-5).concat(w);cKeep();const r=CLD.r+1;await db('save/'+CLD.u,'PUT',{d,w,r,t:NOW},o);CLD.r=r;CLD.ws=[];if(CLD.n===n)CLD.dirty=0;CLD.at=Date.now();cLast=Date.now();cGlow=100;cKeep();}
+async function cldSync(){if(!CLD||CLD.out)return'out';if(cBusy)return'busy';cBusy=1;try{for(let k=0;k<3;k++){const doc=await db('save/'+CLD.u),loc=cLoc();CLD.at=Date.now();if(!doc){CLD.r=0;if(loc)try{await cPut();}catch(e){if(e.no)continue;throw e;}cKeep();return'ok';}
+   if((CLD.ws||[]).includes(doc.w)){CLD.r=doc.r;CLD.ws=[];}
+   if(doc.r===CLD.r||doc.d===loc){CLD.r=doc.r;if(doc.d===loc)CLD.dirty=0;if(CLD.dirty)try{await cPut();}catch(e){if(e.no)continue;throw e;}cKeep();return'ok';}
+   cPend=doc;return'pend';}return'net';}catch(e){return e.out?'out':'net';}finally{cBusy=0;}}
+const cTake=doc=>{try{localStorage.setItem(SVK,doc.d);}catch(e){}CLD.r=doc.r;CLD.dirty=0;CLD.ws=[];CLD.hold=0;cKeep();};
+async function cResolve(){const doc=cPend;cPend=null;if(!doc)return;const loc=cLoc(),go=()=>{if(playing()){SAVELOCK=1;location.reload();}};
+ if(!loc||!CLD.dirty){cTake(doc);if(playing())await say('(Your adventure has gone on somewhere else in the meantime. Let me catch up!)');go();return;}
+ const i=await saveCards(loc,doc.d);if(i<0){CLD.hold=1;cKeep();return;}try{localStorage.setItem(BAK,i?loc:doc.d);}catch(e){}if(i){cTake(doc);go();}else{CLD.r=doc.r;CLD.dirty=1;CLD.hold=0;cKeep();await cldSync();}}
+// save() calls this. the copy follows a little later, so that walking through ten doors is one letter and not ten
+function cldDirty(){if(!CLD)return;CLD.dirty=1;CLD.n=(CLD.n||0)+1;cKeep();if(!cTimer&&!CLD.hold&&!CLD.out)cTimer=setTimeout(cldUp,Math.max(3000,25000-(Date.now()-cLast)));}
+async function cldUp(){cTimer=0;if(!CLD||!CLD.dirty||CLD.hold||CLD.out||cPend)return;const r=await cldSync();if(r==='net'||r==='busy')cTimer=setTimeout(cldUp,r==='busy'?1500:30000);}
+// the phone goes into a pocket: send what we have, quickly
+function cldFlush(){if(!CLD||!CLD.dirty||CLD.hold||CLD.out||cBusy||cPend||!CTK)return;const d=cLoc();cBusy=1;cPut(d&&d.length<60000?{keepalive:true}:{}).catch(()=>{}).finally(()=>{cBusy=0;});}
+// ---- which of the two?
+const saveInfo=s=>{try{const g=JSON.parse(s),t=(g.time||0)/3600|0,z=g.map==='world'?ZONES[zoneAt(g.x,g.y)]:0;let b=0;for(let i=0;i<8;i++)b+=g.badges>>i&1;return{n:g.name,b,c:Object.keys(g.got||{}).length,t:(t/60|0)+'h '+(t%60)+'m',p:(z?z.n:(MAPS[g.map]||{}).name||(g.map==='myisle'&&g.isl?g.isl.n:'Somewhere')).slice(0,18),m:g.party&&g.party[0]};}catch(e){return{n:'?',b:0,c:0,t:'?',p:'?'};}};
+function saveCards(a,b){const I=[saveInfo(a),saveInfo(b)];let i=(I[1].b*1e4+I[1].c)>(I[0].b*1e4+I[0].c)?1:0;return push({full:1,tap(X,Y){if(Y>136){In.p.B=1;return 1;}const k=X>120?1:0;if(k===i)return tapA();i=k;sfx('sel');return 1;},update(){if(nav('l')||nav('r')){i^=1;sfx('sel');}if(hit('A')){sfx('ok');this.done(i);}if(hit('B')){sfx('no');this.done(-1);}},
+ draw(){bgPat('#b8c8f0','#c4d2f6');txtC('Two adventures! Which is right?',120,8,'#404878',null);I.forEach((q,k)=>{const x=6+k*116;win(x,22,112,112,k===i?'pink':'def');txtC(k?'IN THE CLOUD':'ON THIS DEVICE',x+56,29,k===i?'#c04870':'#8088a0',null);if(q.m&&DEX[q.m.n])X_.drawImage(follow(q.m.n,q.m.sh)[k===i?['d0','d1','d0','d2'][(FR>>3)&3]:'d0'],x+48,41);txtC(q.n,x+56,60);txtC(q.p,x+56,74,'#606880',null);txt(q.b+' badges',x+12,90);txt(q.c+' cats',x+12,103);txt(q.t,x+12,116);});win(4,138,232,20);txtC('Z: this one     X: decide later',120,144,'#606880',null);}});}
+// ---- the title screen waits a moment for the cloud
+let cStart=null;async function cldTitle(){if(!CLD)return;let done=0,k=0;const p=(cStart||cldSync()).then(r=>{done=1;return r;});cStart=null;if(CLD.out){await say('(You have been logged out. Choose LOG IN to connect again. Your adventure on this device is safe.)');return;}CLD.hold=0;
+ await push({update(){if(done||++k>420)this.done();},draw(){if(k>12){win(50,66,140,28,'pink');txtC('Looking for your cats'+'.'.repeat((k>>4)%4),120,76,'#a04868',null);}}});if(cPend)await cResolve();}
+// ---- the form. a real one, so that phones can remember the password
+function cForm(){return new Promise(done=>{const root=document.createElement('div');root.id='cf';root.innerHTML='<style>#cf{position:fixed;inset:0;z-index:20;background:#2a1838b8;display:flex;justify-content:center;align-items:flex-start;padding:max(5vh,env(safe-area-inset-top)) 14px 14px;overflow:auto;touch-action:auto;font-size:16px}#cf form{background:#fff6fa;border:4px solid #e87fa4;border-radius:18px;box-shadow:0 6px 0 #b8587e,0 18px 40px #0006;padding:18px 20px 16px;width:min(360px,100%);color:#5a3148;box-sizing:border-box}#cf h1{font-size:21px;margin:0 0 4px;color:#c23f6e}#cf p{margin:0 0 12px;line-height:1.4;font-size:14.500px}#cf label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}#cf input{width:100%;font:inherit;font-size:17px;padding:10px 12px;border:2px solid #e9b3c6;border-radius:11px;background:#fff;color:#3c2233;user-select:text;-webkit-user-select:text;outline-offset:2px}#cf input:focus-visible,#cf button:focus-visible{outline:3px solid #8d6bd0}#cf .e{min-height:20px;margin:9px 0 6px;color:#b3203f;font-weight:700;font-size:14px;line-height:1.35}#cf .b{display:flex;gap:9px}#cf button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:12px 14px;cursor:pointer;min-height:46px}#cf .go{flex:1;background:#e84f86;color:#fff;box-shadow:0 4px 0 #a83460}#cf .no{background:#f3dbe5;color:#7c4560}#cf .sw{background:none;color:#7a55c4;text-decoration:underline;width:100%;padding:12px 0 2px;min-height:40px}#cf button:disabled{opacity:.6}</style><form novalidate><h1></h1><p></p><label for="cfn">Name</label><input id="cfn" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="16"><label for="cfp">Password</label><input id="cfp" name="password" type="password" maxlength="60"><div class="e" role="alert"></div><div class="b"><button type="button" class="no">Back</button><button class="go"></button></div><button type="button" class="sw"></button></form>';
+  document.body.appendChild(root);const $=q=>root.querySelector(q),N=$('#cfn'),P=$('#cfp'),E=$('.e');let nw=!CLD||!CLD.out,bz=0;const lay=()=>{$('h1').textContent=nw?'Make a login':'Log in';$('p').textContent=nw?'With a login, your adventure is on every phone and computer. Other players can see your cat trainer walk around.':'Welcome back! Use the name and password you made before.';$('.go').textContent=nw?'Make it':'Log in';$('.sw').textContent=nw?'I already have a login':'I do not have a login yet';P.autocomplete=nw?'new-password':'current-password';E.textContent='';};const end=v=>{root.remove();In.h={};In.p={};dispatchEvent(new Event('resize'));done(v);};
+  $('.no').onclick=()=>end(false);$('.sw').onclick=()=>{nw=!nw;lay();};root.addEventListener('keydown',e=>{if(e.key==='Escape')end(false);e.stopPropagation();});root.addEventListener('touchmove',e=>e.stopPropagation(),{passive:true});
+  $('form').onsubmit=async e=>{e.preventDefault();if(bz)return;const n=N.value.trim().toLowerCase(),p=P.value;if(!/^[a-z0-9_]{3,16}$/.test(n)){E.textContent='The name needs 3 to 16 letters or numbers, without spaces.';N.focus();return;}if(p.length<6){E.textContent='The password needs at least 6 characters.';P.focus();return;}bz=1;$('.go').disabled=true;E.textContent='';try{await cAuth(n,p,nw);end(true);return;}catch(x){const m=x.msg||'';E.textContent=x.net?'No internet right now. Try again in a moment.':/EXISTS/.test(m)?'Somebody already has that name. If it is you, choose "I already have a login".':/CREDENTIAL|NOT_FOUND|INVALID_PASS/.test(m)?'That name and password do not belong together.':/TOO_MANY/.test(m)?'Too many tries. Have a cup of tea, and try again in a few minutes.':/WEAK/.test(m)?'That password is too short.':'That did not work. ('+(m||'unknown')+')';}bz=0;$('.go').disabled=false;};lay();if(!TOUCHY)N.focus();});}
+async function cAuth(n,p,nw){const r=await cPost(FB.auth+(nw?'signUp':'signInWithPassword')+'?key='+FB.key,{email:n+'@pawket.invalid',password:p,returnSecureToken:true}),old=CLD&&CLD.u===r.localId?CLD:null;CLD={u:r.localId,l:n,rt:r.refreshToken,r:old?old.r:0,dirty:old?old.dirty:cLoc()?1:0,n:1,ws:[],seen:Date.now()-6e5};CTK={t:r.idToken,x:Date.now()+(+r.expiresIn-300)*1000};cKeep();db('names/'+n,'PUT',r.localId).catch(()=>{});}
+async function cldLogin(){push_(1);const ok=await cForm();push_(0);if(!ok)return false;sfx('level');const r=await cldSync();if(r==='pend')await cResolve();else await say('Hello, '+CLD.l.toUpperCase()+'! '+(r==='ok'?'Your adventure is safe in the cloud now. The cloud purrs.':'(The cloud is not answering right now. Your adventure will follow by itself.)'));if(!CLD.told){CLD.told=1;cKeep();await say('(Write your password down somewhere! There is no "forgot my password" button. The cats ate it.)');}if(typeof onlStart==='function')onlStart();return true;}
+const push_=on=>{const L=push_;if(on)push(L.l={update(){}});else if(L.l){stack.splice(stack.indexOf(L.l),1);L.l=null;}};
+const ago=t=>{if(!t)return'not yet';const m=(Date.now()-t)/6e4|0;return m<1?'just now':m<60?m+' min ago':m<1440?(m/60|0)+' h ago':(m/1440|0)+' days ago';};
+async function cloudMenu(){if(!CLD||CLD.out)return cldLogin();let i=0;while(CLD){let bk=null;try{bk=localStorage.getItem(BAK);}catch(e){}const L=['Copy to the cloud now','Other players see me: '+(CLD.hide?'no':'yes'),...(bk?['Bring back the other save']:[]),'Log out','Back'];
+  i=await pick(L,{x:22,y:44,w:196,i,under(){win(22,6,196,34,'pink');txt('Logged in as '+CLD.l,31,12,'#a04868',null);txt('Last copy: '+ago(CLD.at),31,25,'#c08098',null);}});const t=L[i];if(i<0||t==='Back')return;
+  if(i===0){if(playing()&&G.party.length)save();CLD.hold=0;const r=await cldSync();if(r==='pend')await cResolve();else await say(r==='ok'?'All copied! You can go on with your adventure on any phone or computer.':'The cloud is not answering. No internet, maybe? It will follow by itself.');}
+  if(i===1){CLD.hide=CLD.hide?0:1;cKeep();if(typeof onlStop==='function'){onlStop();onlStart();}}
+  if(t==='Bring back the other save'&&await yes('Swap your adventure with the one you did not choose last time?')){const loc=cLoc();localStorage.setItem(SVK,bk);localStorage.setItem(BAK,loc||bk);CLD.dirty=1;CLD.n++;cKeep();SAVELOCK=1;location.reload();return;}
+  if(t==='Log out'&&await yes('Log out? Your adventure stays on this device, and a copy stays in the cloud.')){if(typeof onlStop==='function')onlStop();if(CLD.dirty)await cldSync();CLD=null;CTK=null;cPend=null;cKeep();await say('Bye bye! The cloud waves a paw.');return;}}}
+// a tiny cloud with ears, when a copy has arrived
+function cloudFx(){if(cGlow<=0)return;const q=Math.min(1,cGlow/20,(100-cGlow)/14);cGlow--;X_.globalAlpha=q;const x=216,y=5;for(const[a,b,w,h]of[[3,5,14,6],[1,7,18,4],[6,2,8,4],[4,1,2,3],[14,1,2,3]]){R_(x+a-1,y+b-1,w+2,h+2,'#6078a8');}for(const[a,b,w,h]of[[3,5,14,6],[1,7,18,4],[6,2,8,4],[4,1,2,3],[14,1,2,3]])R_(x+a,y+b,w,h,'#ffffff');R_(x+7,y+6,1,2,'#405080');R_(x+12,y+6,1,2,'#405080');X_.globalAlpha=1;}
+function cldInit(){if(window.__nodraw)return;if(CLD&&!CLD.out)cStart=cldSync();setInterval(()=>{if(cPend&&CLD&&stack.length===1&&playing()&&!busy&&!PL.mv)run(cResolve);},700);let away=0;document.addEventListener('visibilitychange',async()=>{if(document.hidden){away=Date.now();setTimeout(cldFlush,0);}else if(CLD&&Date.now()-away>15000&&playing()&&!CLD.hold)await cldSync();});addEventListener('online',()=>{if(CLD&&CLD.dirty)cldUp();});}
+
+// ===== online.js
+// ---------- online.js : other people! they walk through the same world, and you can invite them to your island ----------
+// nobody can type to anybody here. there is waving, there is love, and there are invitations. that is enough
+const ONL={es:null,ie:null,ps:{},inv:{},off:0,last:'',at:0,fly:0,e:0,k:0,try:0,ask:null,vis:null},EMO=['','♥','!','?','z'];
+const onlOk=()=>CLD&&!CLD.out&&!CLD.hide&&playing()&&!document.hidden&&G.party&&G.party.length>0;
+const PRIV=/^(home[12]|hall|lg\d|dream|gate)/,mapKey=()=>G.map==='myisle'?'i_'+CLD.u:G.map==='visit'?'i_'+M_.host:PRIV.test(G.map)?'~':G.map;
+const srvNow=()=>Date.now()+ONL.off,onlHere=p=>p.t>srvNow()-50000;
+const str_=(s,n)=>String(s===undefined||s===null?'':s).slice(0,n),int_=(v,a,b)=>{v=Math.floor(+v);return v>=a&&v<=b?v:a;};
+// a stream: the database tells us about every change by itself
+function stream(path,on,key){let dead=0,es=null,wait=1500;const open=async()=>{if(dead)return;let t;try{t=await cTok();}catch(e){if(!e.out&&!dead)setTimeout(open,wait=Math.min(60000,wait*2));return;}if(dead)return;es=new EventSource(FB.db+'/'+path+'.json?auth='+t);const ev=e=>{wait=1500;let q;try{q=JSON.parse(e.data);}catch(x){return;}if(!q)return;const P=q.path.split('/').filter(Boolean);on(P,q.data,e.type);};es.addEventListener('put',ev);es.addEventListener('patch',ev);const re=()=>{if(es)es.close();es=null;if(!dead)setTimeout(open,wait=Math.min(60000,wait*2));};es.addEventListener('auth_revoked',()=>{CTK=null;wait=300;re();});es.addEventListener('cancel',re);es.onerror=()=>{if(!es||es.readyState===2)re();};};open();return{close(){dead=1;if(es)es.close();es=null;}};}
+function applyTo(o,P,d,type){if(!P.length){if(type==='patch')Object.assign(o,d);else{for(const k in o)delete o[k];Object.assign(o,d||{});}return;}const[k,...R]=P;if(!R.length){if(type==='patch')o[k]={...o[k],...d};else if(d===null)delete o[k];else o[k]=d;return;}if(!o[k])o[k]={};o[k]={...o[k]};applyTo(o[k],R,d,type);}
+function onlStart(){if(ONL.es||!onlOk())return;ONL.last='';ONL.at=0;ONL.es=stream('live',(P,d,t)=>{const v={};for(const k in ONL.ps)v[k]=ONL.ps[k].v;applyTo(ONL.ps,P,d,t);for(const k in ONL.ps){const p=ONL.ps[k];if(!p||typeof p!=='object'){delete ONL.ps[k];continue;}if(v[k])p.v=v[k];}const me=ONL.ps[CLD.u];if(me&&me.t)ONL.off=Math.max(me.t-Date.now(),ONL.off-5000);});
+ ONL.ie=stream('inv/'+CLD.u,(P,d,t)=>{applyTo(ONL.inv,P,d,t);for(const k in ONL.inv){const q=ONL.inv[k];if(q&&q.t>(CLD.seen||0)&&q.t>srvNow()-9e5){CLD.seen=q.t;cKeep();ONL.ask={u:k,...q};}}});}
+function onlStop(){if(ONL.es)ONL.es.close();if(ONL.ie)ONL.ie.close();const was=ONL.es;ONL.es=ONL.ie=null;ONL.ps={};if(was&&CLD&&CTK)fetch(FB.db+'/live/'+CLD.u+'.json?auth='+CTK.t,{method:'DELETE',keepalive:true}).catch(()=>{});}
+// what the others need to know about you
+function onlMe(){const l=G.party.find(m=>m.hp>0);return{n:str_(G.name,12),m:mapKey(),x:G.x,y:G.y,d:G.dir,l:G.look||0,r:G.ride==='duck'?1:G.ride==='roomba'?2:0,c:l&&!G.ride?l.n:0,s:l&&l.sh?1:0,e:ONL.e,k:ONL.k,q:(G.isl&&G.isl.q)||0};}
+const onlNear=()=>{const m=mapKey();for(const k in ONL.ps)if(k!==CLD.u&&ONL.ps[k].m===m&&onlHere(ONL.ps[k]))return true;return false;};
+function onlSend(){const now=Date.now();if(!ONL.es||ONL.fly||!CTK)return;const me=onlMe(),s=JSON.stringify(me),n=Object.keys(ONL.ps).length,gap=onlNear()?Math.max(230,n*40):2500;if(s===ONL.last?now-ONL.at<20000:now-ONL.at<gap)return;ONL.fly=1;ONL.at=now;ONL.last=s;db('live/'+CLD.u,'PUT',{...me,t:NOW}).then(()=>{ONL.try=0;}).catch(()=>{ONL.last='';ONL.at=now+Math.min(30000,2000*2**(ONL.try++));}).finally(()=>{ONL.fly=0;});}
+// they walk one tile at a time, like everybody else
+function onlTick(){if(window.__nodraw)return;if(!ONL.es){if(FR%60===0&&onlOk())onlStart();return;}if(FR%6===0)onlSend();const m=mapKey();for(const k in ONL.ps){if(k===CLD.u)continue;const p=ONL.ps[k];if(p.m!==m||!onlHere(p)||m==='~'){p.v=null;continue;}const X=int_(p.x,0,999),Y=int_(p.y,0,999);let v=p.v;if(!v||Math.abs(v.x-X)+Math.abs(v.y-Y)>9){p.v={x:X,y:Y,ox:0,oy:0,fr:0,d:p.d,fx:X,fy:Y,bx:X,by:Y,mv:0,k:p.k,em:0,q:1,born:20};continue;}if(v.born>0)v.born--;
+   if(v.k!==p.k){v.k=p.k;v.em=140;v.e=p.e;if(Math.abs(X-G.x)+Math.abs(Y-G.y)<9)sfx('purr');}if(v.em>0)v.em--;
+   if(v.mv){v.t++;const q=v.q=v.t/v.n;v.ox=-v.dx*16*(1-q);v.oy=-v.dy*16*(1-q);v.fr=q<.5?1+((v.x+v.y)&1):0;if(q>=1){v.mv=0;v.ox=v.oy=v.fr=0;}}
+   if(!v.mv){const dx=X-v.x,dy=Y-v.y,D=Math.abs(dx)+Math.abs(dy);if(D){const h=Math.abs(dx)>=Math.abs(dy),a=h?Math.sign(dx):0,b=h?0:Math.sign(dy);v.bx=v.fx;v.by=v.fy;v.fx=v.x;v.fy=v.y;v.x+=a;v.y+=b;v.dx=a;v.dy=b;v.d=a>0?'r':a<0?'l':b>0?'d':'u';v.t=0;v.q=0;v.n=D>3?5:D>1?8:p.r===2?6:11;v.ox=-a*16;v.oy=-b*16;v.mv=1;}else if('udlr'.includes(p.d))v.d=p.d;}}
+ if(M_.isl&&M_.host&&ONL.ps[M_.host]&&ONL.ps[M_.host].q!==M_.q&&FR%60===0&&!ONL.vis){ONL.vis=1;onlFetch(M_.host).then(D=>{if(D&&G.map==='visit'&&!busy){const h=M_.host;M_=islMake('visit',D);M_.host=h;M_.q=ONL.ps[h]?ONL.ps[h].q:0;islFlush('visit');if(solid(G.x,G.y))[G.x,G.y]=IDOCK;loadEnts();}}).finally(()=>{ONL.vis=null;});}
+ if(ONL.ask&&stack.length===1&&!busy&&!PL.mv&&!cPend){const q=ONL.ask;ONL.ask=null;run(()=>onlAsked(q));}}
+function onlDraw(L,cx,cy){if(!ONL.es)return;for(const k in ONL.ps){const p=ONL.ps[k],v=p.v;if(k===CLD.u||!v)continue;const X=v.x*16+v.ox-cx,Y=v.y*16+v.oy-cy;if(X<-40||Y<-40||X>SW+40||Y>SH+60)continue;const lk=LOOK['me'+int_(p.l,0,40)]||LOOK.me0,c=int_(p.c,0,DEX.length-1);
+   if(c&&!p.r){const q=v.mv?v.q:1,A=(v.bx+(v.fx-v.bx)*q)*16-cx,B=(v.by+(v.fy-v.by)*q)*16-cy;if(v.fx!==v.x||v.fy!==v.y)L.push([B+cy+15,()=>blitP(follow(c,p.s),dirOf(v.fx,v.fy,v.x,v.y)||v.d,v.mv?1+((FR>>2)&1):0,A,B-1)]);}
+   L.push([v.y*16+v.oy+16,()=>{X_.globalAlpha=1-v.born/20;shadow(X,Y);if(p.r===1){const d=duckC();if(v.d==='r')flipX(d,X-8,Y-2+((FR>>4)&1));else X_.drawImage(d,X-8,Y-2+((FR>>4)&1));}if(p.r===2)X_.drawImage(roomC(),X-3,Y+8);blitP(people(lk),v.d,p.r?0:v.fr,X,Y-8-(p.r===1?5-((FR>>4)&1):p.r?2:0));const n=str_(p.n,12),w=textW(n);X_.globalAlpha=(1-v.born/20)*.62;R_(X+8-w/2-3,Y-21,w+5,11,'#241838');X_.globalAlpha=1-v.born/20;txtC(n,X+8,Y-20,'#ffe8f4',null);X_.globalAlpha=1;if(v.em>0&&EMO[v.e])bubble(X,Y-35,EMO[v.e]);}]);}}
+const onlAt=(x,y)=>{if(!ONL.es)return null;for(const k in ONL.ps){const v=ONL.ps[k].v;if(k!==CLD.u&&v&&v.x===x&&v.y===y)return{u:k,...ONL.ps[k]};}return null;};
+const emo=e=>{ONL.e=e;ONL.k=(ONL.k+1)%1000;PL.em=EMO[e];setTimeout(()=>{if(PL.em===EMO[e])PL.em=null;},2300);sfx(e===1?'purr':'ok');};
+async function onlTalk(p){const n=str_(p.n,12),i=await ask('It is '+n+'! A real person! With a real cat!',['Wave','Send love','Invite to my island','Walk on']);if(i===0)emo(2);if(i===1)emo(1);if(i===2)await onlInvite(p.u,n);}
+// ---- islands
+async function onlIsle(){if(!CLD||CLD.out||!G.isl)return false;try{G.isl.q=(G.isl.q||0)+1;await db('isle/'+CLD.u,'PUT',JSON.stringify({...islSnap(),q:G.isl.q}));return true;}catch(e){return false;}}
+async function onlInvite(u,n){if(!G.isl)return say('(You do not have an island yet! After your first badge, a lawyer will come and find you. Do not run. He is fast.)');try{await onlIsle();await db('inv/'+u+'/'+CLD.u,'PUT',{n:str_(G.name,12),i:str_(G.isl.n,12),t:NOW});}catch(e){return say('The invitation got wet and fell apart. (No internet, maybe?)');}G.isl.v=G.isl.v||{};G.isl.v[u]=n;save();sfx('level');await say('You sent an invitation to '+n+'! A very small cat is delivering it right now.','('+n+' can visit '+G.isl.n+' from now on, whenever they like.)');}
+// everything that comes from somebody else gets looked at twice
+function islClean(q){const D={n:str_(q.n,10)||'ISLAND',o:str_(q.o,12),g:typeof q.g==='string'?q.g.slice(0,IW*IH):'',d:[],r:[],c:[],no:[],own:{},pt:[]};for(const it of(Array.isArray(q.d)?q.d:[]).slice(0,320))if(Array.isArray(it)&&ISL[it[0]]&&ISL[it[0]].t!=='g'){const s=ISL[it[0]],x=int_(it[1],1,IW-2),y=int_(it[2],1,IH-2);if(x+s.w<IW&&y+s.h<IH)D.d.push([it[0],x,y]);}
+ for(const r of(Array.isArray(q.r)?q.r:[]).slice(0,24))if(r&&typeof r==='object')D.r.push({k:str_(r.k,30),n:str_(r.n,24),c:str_(r.c,20),l:LOOK[r.l]?r.l:'kid',p:str_(r.p,200)});for(const c of(Array.isArray(q.c)?q.c:[]).slice(0,36)){const n=int_(c&&c.n,0,DEX.length-1);if(n)D.c.push({n,sh:c.sh?1:0,nick:str_(c.nick,12),id:'v'});}return D;}
+async function onlFetch(u){try{const s=await db('isle/'+u);return s?islClean(JSON.parse(s)):null;}catch(e){return null;}}
+async function onlVisit(u){if(G.map!=='world'&&!M_.isl)return say('(You need to be outdoors for that. The boat cannot come in. It has tried.)');const D=await onlFetch(u);if(!D)return say('The boat went to look, and came back alone. (Nobody answered. Maybe later!)');sfx('hop');await fade(1,16);if(G.map==='world')G.ride=null;const M=islMake('visit',D);M.host=u;M.q=ONL.ps[u]?ONL.ps[u].q:0;islFlush('visit');setMap('visit',...IDOCK,'u');sfx('splash');await wait(20);await fade(0,20);await islArrive();if(D.o)await say('(Welcome to '+D.n+', the island of '+D.o+'!)');}
+async function onlAsked(q){sfx('level');const i=await ask('A tiny cat with a tiny bag brings you a letter! "Come and visit me on '+str_(q.i,12)+'! Love, '+str_(q.n,12)+'."',['Go there now','Later']);if(i===0)await onlVisit(q.u);else await say('(You can always go later: MENU > FRIENDS > Visit an island.)');}
+// ---- the FRIENDS page
+const whereOf=p=>{const m=str_(p.m,48);if(m==='~')return'at home';if(m.startsWith('i_')){return'on an island';}if(m==='world'){const z=ZONES[zoneAt(int_(p.x,0,WW-1),int_(p.y,0,WH-1))];return z?z.n.toLowerCase():'outside';}return((MAPS[m]||{}).name||'somewhere').toLowerCase();};
+async function friends(){if(!CLD||CLD.out){await say('With a short login you can see other players walk around, invite them to your island, and take your adventure to any phone or computer.');if(!await yes('Make a login now? It takes ten seconds.'))return;if(!await cldLogin())return;}
+ if(CLD.hide){if(!await yes('You are hidden right now, so you cannot see anybody either. Show yourself?'))return;CLD.hide=0;cKeep();}onlStart();let i=0;while(1){const P=Object.entries(ONL.ps).filter(([k,p])=>k!==CLD.u&&onlHere(p)),V=Object.entries(ONL.inv),L=['Who is here ('+P.length+')','Wave to everybody','Visit an island ('+V.length+')','Invite by login name','My guests','Back'];i=await pick(L,{x:50,y:24,w:150,i});if(i<0||i===5)return;
+  if(i===0){if(!P.length){await say('Nobody else is playing right now. It is very quiet. You can hear a cat think.');continue;}const j=await pick(P.map(([k,p])=>({t:str_(p.n,12),r:whereOf(p).slice(0,20)})),{x:6,y:20,w:228,vis:7});if(j>=0){const[u,p]=P[j],k=await pick(['Invite to my island','Back'],{y:60});if(k===0)await onlInvite(u,str_(p.n,12));}}
+  if(i===1){emo(1);return;}
+  if(i===2){if(!V.length){await say('Nobody has invited you yet. Ask nicely. Bring fish.');continue;}const j=await pick(V.map(([k,q])=>({t:str_(q.i,12),r:str_(q.n,12)})),{x:30,y:20,w:180,vis:7});if(j>=0)return()=>onlVisit(V[j][0]);}
+  if(i===3){if(!G.isl){await onlInvite();continue;}const n=(await nameEntry('Their login name?','',16)||'').trim().toLowerCase();if(!/^[a-z0-9_]{3,16}$/.test(n))continue;if(n===CLD.l){await say('You invite yourself. You accept. You have a lovely time.');continue;}let u=null,bad=0;try{u=await db('names/'+n);}catch(e){bad=1;}if(u)await onlInvite(u,n.toUpperCase());else await say(bad?'The cloud is not answering right now.':'Nobody has the login name '+n.toUpperCase()+'. Did a cat walk over the keyboard?');}
+  if(i===4){const W=Object.entries(G.isl&&G.isl.v||{});if(!W.length){await say('You have not invited anybody yet. The island is looking at you.');continue;}const j=await pick(W.map(q=>q[1]),{x:60,y:20,w:130,vis:7});if(j>=0&&await yes('Take back the invitation of '+W[j][1]+'?')){try{await db('inv/'+W[j][0]+'/'+CLD.u,'DELETE');delete G.isl.v[W[j][0]];save();}catch(e){await say('The cloud is not answering right now.');}}}}}
+function onlInit(){if(window.__nodraw)return;document.addEventListener('visibilitychange',()=>{if(document.hidden)onlStop();else setTimeout(onlStart,600);});addEventListener('pagehide',onlStop);}
+
 // ===== touch.js
 // ---------- touch.js : phones and tablets. a little pink handheld around the screen, thumbs welcome ----------
 const RUNS=()=>OPT.run===undefined?TOUCHY:!!OPT.run;
@@ -4233,7 +4623,7 @@ function touchInit(){if(window.__nodraw)return;const $=q=>document.getElementByI
   CVS.style.width=SW*s+'px';CVS.style.height=SH*s+'px';if(T){if(P)root.style.setProperty('--dy',Math.max(8,(h-it-ib-SH*s-16-330)*.32)+'px');const r=scr.getBoundingClientRect(),k=P?Math.min(1.3,Math.max(.8,w/390,h/1100)):Math.min(1.3,Math.max(.72,(r.left-Math.max(il,ir)*.35-6)/158));root.style.setProperty('--k',k);root.style.setProperty('--top',(P?r.bottom:h*.2)+'px');root.style.setProperty('--side',P?'50%':Math.max(r.left+18,150*k)+'px');root.style.setProperty('--mid',P?Math.min(150*k,(h-r.bottom)*.5+10)+'px':Math.max(110*k,h*.36)+'px');root.style.setProperty('--gap',(P?w*.25:Math.max(r.left/2+2,80*k+Math.max(il,ir)*.35))+'px');}};
  addEventListener('resize',fit);addEventListener('orientationchange',()=>setTimeout(fit,250));if(window.visualViewport)visualViewport.addEventListener('resize',fit);
  const on=()=>{if(TOUCHY)return;TOUCHY=true;KTC.clear();cl.add('touch');fit();},off=()=>{if(!TOUCHY)return;TOUCHY=false;KTC.clear();cl.remove('touch');fit();};
- addEventListener('touchstart',on,{passive:true});addEventListener('pointerdown',e=>{if(e.pointerType==='touch')on();},true);if(matchMedia('(pointer:coarse)').matches)on();addEventListener('keydown',e=>{if(e.isTrusted&&KM[e.key.toLowerCase()])off();});
+ addEventListener('touchstart',on,{passive:true});addEventListener('pointerdown',e=>{if(e.pointerType==='touch')on();},true);if(matchMedia('(pointer:coarse)').matches)on();addEventListener('keydown',e=>{if(e.isTrusted&&KM[e.key.toLowerCase()]&&!/INPUT|BUTTON/.test(e.target.tagName||''))off();});
  // sound may only start after a real tap has ended
  const wake=()=>{auInit();if(AU.ctx&&AU.ctx.state!=='running'&&!document.hidden)AU.ctx.resume().catch(()=>{});};for(const n of['pointerup','touchend','click'])addEventListener(n,wake,{passive:true});
  // no zooming, no scrolling, no magnifying glass
