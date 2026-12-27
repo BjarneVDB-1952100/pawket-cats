@@ -383,6 +383,8 @@ const PLAN={
 const kc=(C,a,d)=>a&&C[a]?C[a]:a&&a[0]==='#'?a:C[d]||'#f8c838';
 const PART={
  // neck & cloth
+ // a collar for somebody with the head down (Barkitty): it goes around the neck, behind the head, and you see it from behind too
+ collar:{mid(s,A,C,a){const[x,y]=A.neck,q=(A.back?[[9,-11.5,1.8],[3.5,-8.5,2.2],[-.5,-3.5,2.3],[-1.5,2,2.2],[-.5,6,1.8]]:[[10,-13,2],[13,-6,2.2],[11.5,1,2.3],[5,5.5,2.4],[-3,7,2.3],[-11,4.5,2]]).map(([i,j,r])=>[x+i,y+j,r]);s.draw(T(q),kc(C,a[0],'d'),{id:'col',sh:1,hi:0});},front(s,A){if(A.back)return;const[x,y]=A.neck;s.draw(E(x+2,y+8,2.8,2.8),'#f8d040',{id:'bell',sh:1});s.raw(x+2,y+9,[90,60,20]);}},
  bell:{mid(s,A,C,a,b){},front(s,A,C,a,b){const[x,y]=A.neck,w=A.tall?6:A.head.rx*.62;s.draw(T([[x-w-1,y-1,1.4],[x-1,y+2,1.4],[x+w-1,y-1,1.4]]),kc(C,a[0],'d'),{id:'col',sh:0,hi:0});s.draw(E(x-2,y+4,2.8,2.8),'#f8d040',{id:'bell',sh:1});s.raw(x-2,y+5,[90,60,20]);}},
  bow:{front(s,A,C,a){const[x,y]=A.neck,c=kc(C,a[0],'d');s.draw(P([[x-2,y+3],[x-10,y-2],[x-10,y+8]]),c,{id:'bow',sh:2});s.draw(P([[x-1,y+3],[x+7,y-2],[x+7,y+8]]),c,{id:'bow',sh:2});s.draw(E(x-1.5,y+3,2,2.4),c,{id:'bow',sh:1});}},
  hbow:{hfront(s,A,C,a){const h=A.head,x=h.x+h.rx*.55,y=h.y-h.ry*.85,c=kc(C,a[0],'d');s.draw(P([[x,y],[x-7,y-5],[x-7,y+5]]),c,{id:'bow',sh:2});s.draw(P([[x,y],[x+7,y-5],[x+7,y+5]]),c,{id:'bow',sh:2});s.draw(E(x,y,2,2.4),c,{id:'bow',sh:1});}},
@@ -605,7 +607,7 @@ const ART=[
 {p:'stand',v:'walk',teen:1,c:{a:'#98c888',b:'#fcfce0',c:'#609058',d:'#a070d0',e:'#9050c0'},eye:'star',tail:'leaf',mark:['spots'],add:['petals:d','flower:#f0a0d0']},
 {p:'biped',pose:'hover',c:{a:'#88b880',b:'#f8f8d8',c:'#487850',d:'#8858c8',e:'#e8a0ff',g:'#c8f890'},ear:'leaf',tail:'leaf',eye:'sleep',mark:[],add:['robe:#f0a040:#f8e8a0','petals:d:11','thirdeye','cloud:#e0f8d0','stars:#e8b0ff']},
 // 64-66 puppy-wannabe
-{p:'bow',eye:'big',c:{a:'#e0b078',b:'#fff8e8',c:'#a87040',d:'#4888d8',e:'#684828'},ear:'lop',tail:'curl',mark:['patch'],open:1,add:['bell:d']},
+{p:'bow',eye:'big',c:{a:'#e0b078',b:'#fff8e8',c:'#a87040',d:'#4888d8',e:'#684828'},ear:'lop',tail:'curl',mark:['patch'],open:1,add:['collar:d']},
 {p:'stand',v:'walk',hs:'fluff',teen:1,c:{a:'#c89868',b:'#fff4e0',c:'#886038',d:'#d04848',e:'#684828'},ear:'lop',tail:'fluff',mark:['bicolor'],open:1,add:['scarf']},
 {p:'beast',pose:'prowl',c:{a:'#585868',b:'#e8e8f0',c:'#303040',d:'#383848',e:'#80e0ff',g:'#98c8f8'},ear:'tuft',tail:'fluff',mark:['bicolor','boots'],fang:2,add:['ruff:b','spikes:c','bell:#c03040','claws:#e8f0ff']},
 // 67-69 robot
